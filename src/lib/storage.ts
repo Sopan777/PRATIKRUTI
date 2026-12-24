@@ -1,6 +1,6 @@
 import type { PersonInfo, Answers } from './types';
 
-const STORAGE_KEY = 'pratikruti:v1';
+const STORAGE_KEY = 'pratikruti:v2';
 
 export interface StoredProgress {
   person: PersonInfo;

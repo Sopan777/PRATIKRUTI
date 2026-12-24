@@ -12,6 +12,26 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: "Cormorant Garamond", serif;
   }
+  
+  /* Mobile viewport units */
+  .min-h-screen-mobile {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  
+  .h-screen-mobile {
+    height: 100vh;
+    height: 100dvh;
+  }
+  
+  /* Safe area padding */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
 }
 
 @layer utilities {
@@ -40,6 +60,7 @@
   --color-sandal: #F6EBD9;
   --color-ivory: #FFFBF3;
   --color-ink: #2E2A24;
+  --color-maroon: #7A2E1F;
   
   --font-heading: "Cormorant Garamond", serif;
   --font-body: Mulish, sans-serif;

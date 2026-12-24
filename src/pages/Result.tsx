@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Layout } from '../components/Layout';
 import { Mandala } from '../components/Mandala';
 import { Loader } from '../components/Loader';
@@ -10,6 +11,8 @@ import { ReportSection, BulletList } from '../components/ReportSection';
 import { Profile, Report, SharedResult } from '../lib/types';
 import { encodeResult, decodeResult } from '../lib/share';
 import { clearProgress } from '../lib/storage';
+import { buildReportPdf, downloadPdf } from '../lib/pdfBuilder';
+import Footer from '../components/Footer';
 
 export function Result() {
   const location = useLocation();
@@ -19,6 +22,7 @@ export function Result() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [shareHash, setShareHash] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   
   useEffect(() => {
     // Check if we have a shared result in the URL hash
@@ -87,6 +91,56 @@ export function Result() {
     navigate('/');
   };
   
+  const handleDownloadPdf = async () => {
+    if (!profile || !report) return;
+    
+    setDownloadingPdf(true);
+    try {
+      const doc = await buildReportPdf(profile, report);
+      const filename = `Pratikruti-Report-${profile.person.name.replace(/[^a-zA-Z0-9]/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
+      downloadPdf(doc, filename);
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+      alert('Failed to generate PDF. Please try again.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+  
+  const handleSharePdf = async () => {
+    if (!profile || !report) return;
+    
+    // Check if share is available
+    if (typeof navigator === 'undefined' || !('share' in navigator)) {
+      handleDownloadPdf();
+      return;
+    }
+    
+    setDownloadingPdf(true);
+    try {
+      const doc = await buildReportPdf(profile, report);
+      const pdfBlob = doc.output('blob');
+      const filename = `Pratikruti-Report-${profile.person.name.replace(/[^a-zA-Z0-9]/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
+      
+      const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+      
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'My Pratikruti Character Report',
+          text: 'Check out my Pratikruti character assessment!',
+        });
+      } else {
+        // Fallback to download
+        downloadPdf(doc, filename);
+      }
+    } catch (err) {
+      console.error('PDF share failed:', err);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+  
   if (loading) {
     return (
       <Layout maxWidth="5xl">
@@ -138,9 +192,6 @@ export function Result() {
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-saffron mb-2">
             {profile.person.name}
           </h1>
-          {profile.person.designation && (
-            <p className="text-xl text-ink/70 mb-6">{profile.person.designation}</p>
-          )}
           
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-ink mb-3">Your Pratikruti Signature</h2>
@@ -367,8 +418,40 @@ export function Result() {
       {/* Share Bar */}
       {shareHash && <ShareBar hash={shareHash} />}
       
+      {/* Download PDF */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-r from-saffron/10 to-turmeric/10 rounded-2xl p-6 mb-8 text-center"
+      >
+        <h3 className="text-xl font-heading font-bold text-maroon mb-3">
+          Download Your Report
+        </h3>
+        <p className="text-sm text-ink/70 mb-4">
+          Save a professionally formatted PDF of your complete character report
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            className="px-6 py-3 bg-saffron text-white font-semibold rounded-lg hover:bg-saffron/90 active:scale-95 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {downloadingPdf ? 'Generating PDF...' : '📄 Download PDF'}
+          </button>
+          {typeof navigator !== 'undefined' && 'share' in navigator && (
+            <button
+              onClick={handleSharePdf}
+              disabled={downloadingPdf}
+              className="px-6 py-3 bg-sage text-white font-semibold rounded-lg hover:bg-sage/90 active:scale-95 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              📤 Share PDF
+            </button>
+          )}
+        </div>
+      </motion.div>
+      
       {/* Retake Button */}
-      <div className="text-center mt-8 no-print">
+      <div className="text-center mt-8 no-print mb-8">
         <button
           onClick={handleRetake}
           className="px-6 py-3 bg-sage text-white font-semibold rounded-lg hover:bg-sage/90 transition-colors"
@@ -376,6 +459,8 @@ export function Result() {
           Retake Assessment
         </button>
       </div>
+      
+      <Footer />
     </Layout>
   );
 }

@@ -26,11 +26,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                    req.socket?.remoteAddress || 
                    'unknown';
   
-  const result = await analyzeProfile(profile, clientIp);
-  
-  if ('error' in result) {
-    return res.status(result.status).json({ error: result.error });
+  try {
+    const report = await analyzeProfile(profile, clientIp);
+    return res.status(200).json({ report, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash' });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    if (message.includes('Rate limit')) {
+      return res.status(429).json({ error: message });
+    }
+    if (message.includes('Invalid') || message.includes('missing')) {
+      return res.status(400).json({ error: message });
+    }
+    return res.status(500).json({ error: message });
   }
-  
-  return res.status(200).json(result);
 }

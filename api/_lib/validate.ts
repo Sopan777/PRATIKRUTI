@@ -3,20 +3,12 @@ import questionnaireData from '../../src/data/questionnaire.json';
 
 export function validateProfile(profile: Profile): string | null {
   // Validate person info
-  if (!profile.person?.name || profile.person.name.length > 100) {
+  if (!profile.person?.name || profile.person.name.length < 1 || profile.person.name.length > 100) {
     return 'Invalid name';
   }
   
-  if (profile.person.designation && profile.person.designation.length > 100) {
-    return 'Designation too long';
-  }
-  
-  if (profile.person.function && profile.person.function.length > 100) {
-    return 'Function too long';
-  }
-  
-  if (profile.person.eNo && profile.person.eNo.length > 100) {
-    return 'E.No too long';
+  if (!profile.person?.age || typeof profile.person.age !== 'number' || profile.person.age < 10 || profile.person.age > 100) {
+    return 'Invalid age';
   }
   
   // Validate path

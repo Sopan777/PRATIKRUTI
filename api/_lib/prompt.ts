@@ -74,8 +74,7 @@ export function buildUserPrompt(profile: Profile): string {
   let prompt = '# User Profile\n\n';
   
   prompt += `Name: ${person.name}\n`;
-  if (person.designation) prompt += `Designation: ${person.designation}\n`;
-  if (person.function) prompt += `Function: ${person.function}\n`;
+  prompt += `Age: ${person.age}\n`;
   prompt += `Assessment Path: ${path} (${path === 'short' ? '75' : '234'} questions)\n\n`;
   
   // Guna scores

@@ -1,9 +1,7 @@
 // User data from intro form
 export interface PersonInfo {
   name: string;
-  designation: string;
-  function: string;
-  eNo: string;
+  age: number;
   raashi?: string;
   nakshatra?: string;
   gotra?: string;

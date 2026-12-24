@@ -1,36 +1,46 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Layout } from '../components/Layout';
-import { LikertRow } from '../components/LikertRow';
-import { ProgressBar } from '../components/ProgressBar';
-import { PersonInfo, Answers } from '../lib/types';
-import { saveProgress, loadProgress } from '../lib/storage';
-import { getSectionsForPath, getQuestionCount, computeProfile } from '../lib/scoring';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
+import Logo from '../components/Logo';
+import { PersonInfo, Answers, Question } from '../lib/types';
+import { saveProgress, loadProgress, clearProgress } from '../lib/storage';
+import { getSectionsForPath, computeProfile } from '../lib/scoring';
 import questionnaireData from '../data/questionnaire.json';
 
-type Step = 'intro' | 'questions';
+type Step = 'intro' | 'questions' | 'transition';
 
 export function Quiz() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedPath = (location.state as any)?.selectedPath as 'quick' | 'full' | undefined;
+  
   const [step, setStep] = useState<Step>('intro');
   const [person, setPerson] = useState<PersonInfo>({
     name: '',
-    designation: '',
-    function: '',
-    eNo: '',
+    age: 0,
   });
   const [answers, setAnswers] = useState<Answers>({});
-  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [showMilestone, setShowMilestone] = useState(false);
+  const [transitionSection, setTransitionSection] = useState<string>('');
+  
+  const touchStartX = useRef(0);
   
   // Load saved progress
   useEffect(() => {
+    if (selectedPath) {
+      // Starting fresh from chosen path
+      clearProgress();
+      return;
+    }
+    
     const saved = loadProgress();
     if (saved) {
       setPerson(saved.person);
       setAnswers(saved.answers);
       setStep('questions');
     }
-  }, []);
+  }, [selectedPath]);
   
   // Auto-save progress
   useEffect(() => {
@@ -40,150 +50,186 @@ export function Quiz() {
   }, [person, answers, step]);
   
   const sections = step === 'questions' ? getSectionsForPath(person, questionnaireData) : [];
-  const totalQuestions = step === 'questions' ? getQuestionCount(person, questionnaireData) : 0;
-  const answeredCount = Object.keys(answers).length;
+  const allQuestions: (Question & { sectionLabel: string; sectionIndex: number })[] = [];
+  sections.forEach((section, sIndex) => {
+    section.questions.forEach(q => {
+      allQuestions.push({ ...q, sectionLabel: section.label, sectionIndex: sIndex });
+    });
+  });
   
-  const currentSection = sections[currentSectionIndex];
-  const isSectionComplete = currentSection?.questions.every(q => answers[q.n] !== undefined);
+  const totalQuestions = allQuestions.length;
+  const answeredCount = Object.keys(answers).length;
+  const progressPercent = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+  
+  const currentQ = allQuestions[currentQuestionIndex];
+  
+  // Milestone detection
+  useEffect(() => {
+    if ([25, 50, 75].includes(progressPercent) && answeredCount > 0) {
+      setShowMilestone(true);
+      setTimeout(() => setShowMilestone(false), 2000);
+    }
+  }, [progressPercent, answeredCount]);
+  
+  // Section transition detection
+  useEffect(() => {
+    if (currentQuestionIndex > 0 && currentQ) {
+      const prevQ = allQuestions[currentQuestionIndex - 1];
+      if (prevQ && prevQ.sectionIndex !== currentQ.sectionIndex) {
+        setTransitionSection(currentQ.sectionLabel);
+        setStep('transition');
+        setTimeout(() => setStep('questions'), 1500);
+      }
+    }
+  }, [currentQuestionIndex]);
   
   const handleIntroSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!person.name) return;
+    if (!person.name || !person.age) return;
+    
+    // Validate age
+    if (person.age < 10 || person.age > 100) {
+      alert('Please enter a valid age between 10 and 100');
+      return;
+    }
+    
+    // For quick path, validate required fields
+    if (selectedPath === 'quick') {
+      if (!person.raashi || !person.nakshatra || !person.gotra) {
+        alert('Quick test requires Raashi, Nakshatra, and Gotra');
+        return;
+      }
+    }
+    
     setStep('questions');
   };
   
-  const handleAnswer = (questionNumber: number, value: number) => {
-    setAnswers(prev => ({ ...prev, [questionNumber]: value }));
-  };
-  
-  const handleNext = () => {
-    if (currentSectionIndex < sections.length - 1) {
-      setCurrentSectionIndex(prev => prev + 1);
-      window.scrollTo(0, 0);
-    } else {
-      // All done - compute profile and navigate to results
-      const profile = computeProfile(person, answers, questionnaireData);
-      navigate('/result', { state: { profile } });
+  const handleAnswer = (value: number) => {
+    if (!currentQ) return;
+    
+    setAnswers(prev => ({ ...prev, [currentQ.n]: value }));
+    
+    // Haptic feedback
+    if (navigator.vibrate) {
+      navigator.vibrate(10);
     }
+    
+    // Auto-advance after animation
+    setTimeout(() => {
+      if (currentQuestionIndex < allQuestions.length - 1) {
+        setCurrentQuestionIndex(prev => prev + 1);
+      } else {
+        // All done - compute profile and navigate to results
+        const profile = computeProfile(person, answers, questionnaireData);
+        clearProgress();
+        navigate('/result', { state: { profile } });
+      }
+    }, 250);
   };
   
   const handleBack = () => {
-    if (currentSectionIndex > 0) {
-      setCurrentSectionIndex(prev => prev - 1);
-      window.scrollTo(0, 0);
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(prev => prev - 1);
+    } else {
+      if (window.confirm('Go back to personal details? Progress will be saved.')) {
+        setStep('intro');
+      }
     }
   };
   
-  // Keyboard handler for number keys
-  useEffect(() => {
-    if (step !== 'questions') return;
+  // Touch swipe handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchEndX - touchStartX.current;
     
-    const handleKeyPress = (e: KeyboardEvent) => {
-      const key = parseInt(e.key);
-      if (key >= 1 && key <= 5 && currentSection) {
-        // Find first unanswered question in current section
-        const unanswered = currentSection.questions.find(q => answers[q.n] === undefined);
-        if (unanswered) {
-          handleAnswer(unanswered.n, key);
-        }
-      }
-    };
-    
-    window.addEventListener('keypress', handleKeyPress);
-    return () => window.removeEventListener('keypress', handleKeyPress);
-  }, [step, currentSection, answers]);
+    if (diff > 100) {
+      // Swipe right = go back
+      handleBack();
+    }
+  };
   
   if (step === 'intro') {
-    // Get dropdown options
     const raashiOptions = Object.keys(questionnaireData.reference.raashiArchetype);
     const nakshatraOptions = Object.keys(questionnaireData.reference.nakshatraArchetype);
     const gotraOptions = Object.keys(questionnaireData.reference.gotraArchetype);
     
+    const isQuickPath = selectedPath === 'quick';
+    
     return (
-      <Layout>
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-heading font-bold text-center text-saffron mb-8">
-            Welcome to Pratikruti
-          </h1>
+      <div className="min-h-screen-mobile bg-gradient-to-br from-sandal via-ivory to-sandal flex items-center justify-center px-4 pb-safe">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-lg"
+        >
+          <div className="text-center mb-6">
+            <Logo size={64} variant="mark" className="mx-auto mb-4" />
+            <h1 className="text-3xl font-heading font-bold text-maroon mb-2">
+              {isQuickPath ? 'Quick Test' : 'Full Test'}
+            </h1>
+            <p className="text-sm text-ink/70">
+              {isQuickPath ? '75 questions · ~8 minutes' : '234 questions · ~25 minutes'}
+            </p>
+          </div>
           
-          <div className="bg-ivory rounded-2xl p-8 shadow-md">
-            <form onSubmit={handleIntroSubmit}>
-              <div className="space-y-4 mb-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1">
-                    Name <span className="text-saffron">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    required
-                    maxLength={100}
-                    value={person.name}
-                    onChange={e => setPerson(p => ({ ...p, name: e.target.value }))}
-                    className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="designation" className="block text-sm font-semibold text-ink mb-1">
-                    Designation
-                  </label>
-                  <input
-                    type="text"
-                    id="designation"
-                    maxLength={100}
-                    value={person.designation}
-                    onChange={e => setPerson(p => ({ ...p, designation: e.target.value }))}
-                    className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="function" className="block text-sm font-semibold text-ink mb-1">
-                    Function
-                  </label>
-                  <input
-                    type="text"
-                    id="function"
-                    maxLength={100}
-                    value={person.function}
-                    onChange={e => setPerson(p => ({ ...p, function: e.target.value }))}
-                    className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="eNo" className="block text-sm font-semibold text-ink mb-1">
-                    E.No
-                  </label>
-                  <input
-                    type="text"
-                    id="eNo"
-                    maxLength={100}
-                    value={person.eNo}
-                    onChange={e => setPerson(p => ({ ...p, eNo: e.target.value }))}
-                    className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
-                  />
-                </div>
+          <div className="bg-ivory rounded-2xl p-6 shadow-lg">
+            <form onSubmit={handleIntroSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1">
+                  Name <span className="text-saffron">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  required
+                  maxLength={100}
+                  value={person.name}
+                  onChange={e => setPerson(p => ({ ...p, name: e.target.value }))}
+                  className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                  style={{ fontSize: '16px' }}
+                />
               </div>
               
-              <div className="border-t border-earth/20 pt-6 mb-6">
-                <p className="text-sm text-ink/70 mb-4">
-                  <strong>Optional:</strong> If you know your Raashi, Nakshatra, and Gotra, you'll answer only 75 questions. Otherwise, all 234 questions will be asked.
-                </p>
-                
-                <div className="space-y-4">
+              <div>
+                <label htmlFor="age" className="block text-sm font-semibold text-ink mb-1">
+                  Age <span className="text-saffron">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="age"
+                  required
+                  min={10}
+                  max={100}
+                  value={person.age || ''}
+                  onChange={e => setPerson(p => ({ ...p, age: parseInt(e.target.value) || 0 }))}
+                  className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                  style={{ fontSize: '16px' }}
+                />
+              </div>
+              
+              {isQuickPath && (
+                <>
+                  <div className="border-t border-earth/20 pt-4 mt-4">
+                    <p className="text-sm text-sage font-medium mb-3">Birth Details (Required for Quick Test)</p>
+                  </div>
+                  
                   <div>
                     <label htmlFor="raashi" className="block text-sm font-semibold text-ink mb-1">
-                      Raashi (Moon Sign)
+                      Raashi (Moon Sign) <span className="text-saffron">*</span>
                     </label>
                     <select
                       id="raashi"
+                      required
                       value={person.raashi || ''}
                       onChange={e => setPerson(p => ({ ...p, raashi: e.target.value || undefined }))}
-                      className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      style={{ fontSize: '16px' }}
                     >
-                      <option value="">I don't know</option>
+                      <option value="">Select Raashi</option>
                       {raashiOptions.map(r => (
                         <option key={r} value={r}>{r}</option>
                       ))}
@@ -192,15 +238,17 @@ export function Quiz() {
                   
                   <div>
                     <label htmlFor="nakshatra" className="block text-sm font-semibold text-ink mb-1">
-                      Nakshatra
+                      Nakshatra <span className="text-saffron">*</span>
                     </label>
                     <select
                       id="nakshatra"
+                      required
                       value={person.nakshatra || ''}
                       onChange={e => setPerson(p => ({ ...p, nakshatra: e.target.value || undefined }))}
-                      className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      style={{ fontSize: '16px' }}
                     >
-                      <option value="">I don't know</option>
+                      <option value="">Select Nakshatra</option>
                       {nakshatraOptions.map(n => (
                         <option key={n} value={n}>{n}</option>
                       ))}
@@ -209,97 +257,253 @@ export function Quiz() {
                   
                   <div>
                     <label htmlFor="gotra" className="block text-sm font-semibold text-ink mb-1">
-                      Gotra
+                      Gotra <span className="text-saffron">*</span>
                     </label>
                     <select
                       id="gotra"
+                      required
                       value={person.gotra || ''}
                       onChange={e => setPerson(p => ({ ...p, gotra: e.target.value || undefined }))}
-                      className="w-full px-4 py-2 border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                      style={{ fontSize: '16px' }}
                     >
-                      <option value="">I don't know</option>
+                      <option value="">Select Gotra</option>
                       {gotraOptions.map(g => (
                         <option key={g} value={g}>{g}</option>
                       ))}
                     </select>
                   </div>
+                </>
+              )}
+              
+              {!isQuickPath && (
+                <div className="border-t border-earth/20 pt-4 mt-4">
+                  <p className="text-xs text-ink/60 mb-3">
+                    Optional: If you know these details, they'll enrich your report
+                  </p>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <label htmlFor="raashi" className="block text-sm font-semibold text-ink mb-1">
+                        Raashi (Moon Sign)
+                      </label>
+                      <select
+                        id="raashi"
+                        value={person.raashi || ''}
+                        onChange={e => setPerson(p => ({ ...p, raashi: e.target.value || undefined }))}
+                        className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                        style={{ fontSize: '16px' }}
+                      >
+                        <option value="">I don't know</option>
+                        {raashiOptions.map(r => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label htmlFor="nakshatra" className="block text-sm font-semibold text-ink mb-1">
+                        Nakshatra
+                      </label>
+                      <select
+                        id="nakshatra"
+                        value={person.nakshatra || ''}
+                        onChange={e => setPerson(p => ({ ...p, nakshatra: e.target.value || undefined }))}
+                        className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                        style={{ fontSize: '16px' }}
+                      >
+                        <option value="">I don't know</option>
+                        {nakshatraOptions.map(n => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label htmlFor="gotra" className="block text-sm font-semibold text-ink mb-1">
+                        Gotra
+                      </label>
+                      <select
+                        id="gotra"
+                        value={person.gotra || ''}
+                        onChange={e => setPerson(p => ({ ...p, gotra: e.target.value || undefined }))}
+                        className="w-full px-4 py-3 text-base border border-earth/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                        style={{ fontSize: '16px' }}
+                      >
+                        <option value="">I don't know</option>
+                        {gotraOptions.map(g => (
+                          <option key={g} value={g}>{g}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
               
               <button
                 type="submit"
-                className="w-full px-6 py-3 bg-saffron text-white font-semibold rounded-lg hover:bg-saffron/90 transition-colors"
+                className="w-full px-6 py-4 bg-gradient-to-r from-saffron to-turmeric text-white font-semibold rounded-lg hover:shadow-xl active:scale-95 transition-all mt-6"
               >
-                Continue to Questions
+                Start Assessment
               </button>
             </form>
           </div>
-        </div>
-      </Layout>
+        </motion.div>
+      </div>
+    );
+  }
+  
+  if (step === 'transition') {
+    return (
+      <div className="h-screen-mobile bg-gradient-to-br from-leaf/20 to-sage/20 flex items-center justify-center px-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.1 }}
+          className="text-center"
+        >
+          <div className="text-5xl mb-4">🌿</div>
+          <h2 className="text-2xl font-heading font-bold text-maroon mb-2">
+            Now exploring
+          </h2>
+          <p className="text-xl text-sage font-medium">{transitionSection}</p>
+        </motion.div>
+      </div>
     );
   }
   
   // Questions step
-  if (!currentSection) return null;
+  if (!currentQ) return null;
+  
+  const currentAnswer = answers[currentQ.n];
   
   return (
-    <>
-      <ProgressBar
-        current={answeredCount}
-        total={totalQuestions}
-        sectionIndex={currentSectionIndex}
-        totalSections={sections.length}
-      />
+    <div 
+      className="h-screen-mobile bg-gradient-to-br from-sandal via-ivory to-sandal flex flex-col overflow-hidden"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Sticky header with progress ring */}
+      <div className="bg-ivory/80 backdrop-blur-sm border-b border-sage/20 px-4 py-3 pt-safe flex items-center justify-between">
+        <button
+          onClick={handleBack}
+          className="text-sage hover:text-sage/80 p-2 -ml-2"
+          aria-label="Previous question"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <svg className="w-12 h-12 transform -rotate-90">
+              <circle
+                cx="24"
+                cy="24"
+                r="20"
+                fill="none"
+                stroke="#8FA77A"
+                strokeWidth="3"
+                opacity="0.2"
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r="20"
+                fill="none"
+                stroke="#E07A1F"
+                strokeWidth="3"
+                strokeDasharray={`${2 * Math.PI * 20}`}
+                strokeDashoffset={`${2 * Math.PI * 20 * (1 - progressPercent / 100)}`}
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Logo size={24} variant="mark" />
+            </div>
+          </div>
+          <div className="text-left">
+            <div className="text-xs text-ink/60">Q {currentQuestionIndex + 1} / {totalQuestions}</div>
+            <div className="text-xs font-semibold text-sage">{currentQ.sectionLabel}</div>
+          </div>
+        </div>
+        
+        <div className="w-6" />
+      </div>
       
-      <Layout>
-        <div className="mb-8">
-          <h2 className="text-3xl font-heading font-bold text-saffron mb-2">
-            {currentSection.label}
-          </h2>
-          <p className="text-ink/70">
-            {currentSection.group === 'guna' && '3 Gunas'}
-            {currentSection.group === 'dosha' && '3 Doshas'}
-            {currentSection.group === 'indicator' && 'Indicators'}
-            {currentSection.group === 'raashi' && 'Raashi'}
-            {currentSection.group === 'nakshatra' && 'Nakshatra'}
-            {currentSection.group === 'gotra' && 'Gotra'}
-            {' · '}
-            {currentSection.archetype}
-          </p>
-        </div>
-        
-        <div className="mb-8">
-          {currentSection.questions.map((q, idx) => (
-            <LikertRow
-              key={q.n}
-              questionNumber={q.n}
-              text={q.text}
-              scale={questionnaireData.scale}
-              value={answers[q.n]}
-              onChange={value => handleAnswer(q.n, value)}
-              autoFocus={idx === 0}
-            />
-          ))}
-        </div>
-        
-        <div className="flex justify-between gap-4">
-          <button
-            onClick={handleBack}
-            disabled={currentSectionIndex === 0}
-            className="px-6 py-3 bg-sage text-white font-semibold rounded-lg hover:bg-sage/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      {/* Question content */}
+      <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 pb-safe overflow-y-auto">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestionIndex}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.2 }}
+            className="w-full max-w-2xl"
           >
-            Back
-          </button>
-          
-          <button
-            onClick={handleNext}
-            disabled={!isSectionComplete}
-            className="px-6 py-3 bg-saffron text-white font-semibold rounded-lg hover:bg-saffron/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            <p className="text-xs uppercase tracking-wide text-sage font-medium mb-3 text-center">
+              {currentQ.sectionLabel}
+            </p>
+            <h2 className="text-2xl md:text-3xl font-heading font-bold text-maroon mb-8 text-center">
+              {currentQ.text}
+            </h2>
+            
+            {/* Answer options */}
+            <div className="space-y-3">
+              {questionnaireData.scale.map((option) => (
+                <motion.button
+                  key={option.value}
+                  onClick={() => handleAnswer(option.value)}
+                  whileTap={{ scale: 0.98 }}
+                  className={`
+                    w-full min-h-[52px] flex items-center gap-4 px-5 py-4 rounded-xl border-2 transition-all
+                    ${currentAnswer === option.value
+                      ? 'border-saffron bg-saffron text-white shadow-lg'
+                      : 'border-sage/30 bg-ivory hover:border-sage hover:shadow-md'
+                    }
+                  `}
+                >
+                  <div className={`
+                    flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
+                    ${currentAnswer === option.value
+                      ? 'bg-white/20 text-white'
+                      : 'bg-sage/10 text-sage'
+                    }
+                  `}>
+                    {option.value}
+                  </div>
+                  <div className={`
+                    flex-1 text-left font-medium
+                    ${currentAnswer === option.value ? 'text-white' : 'text-ink'}
+                  `}>
+                    {option.label}
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      
+      {/* Milestone celebration overlay */}
+      <AnimatePresence>
+        {showMilestone && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.2 }}
+            className="fixed inset-0 flex items-center justify-center pointer-events-none z-50"
           >
-            {currentSectionIndex < sections.length - 1 ? 'Next' : 'View Results'}
-          </button>
-        </div>
-      </Layout>
-    </>
+            <div className="bg-saffron/90 backdrop-blur text-white rounded-2xl px-8 py-6 shadow-2xl">
+              <div className="text-4xl mb-2">🌸</div>
+              <div className="text-2xl font-heading font-bold">{progressPercent}% Complete!</div>
+              <div className="text-sm opacity-90">Keep going, you're doing great</div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

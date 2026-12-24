@@ -26,23 +26,23 @@ function checkRateLimit(ip: string): boolean {
 
 export async function analyzeProfile(
   profile: Profile,
-  clientIp: string
-): Promise<{ report: Report; model: string } | { error: string; status: number }> {
+  clientIp: string = 'test'
+): Promise<Report> {
   // Rate limiting
   if (!checkRateLimit(clientIp)) {
-    return { error: 'Rate limit exceeded. Please try again later.', status: 429 };
+    throw new Error('Rate limit exceeded');
   }
   
   // Validate input
   const validationError = validateProfile(profile);
   if (validationError) {
-    return { error: validationError, status: 400 };
+    throw new Error(validationError);
   }
   
   // Check API key
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return { error: 'Server configuration error: missing API key', status: 500 };
+    throw new Error('Server configuration error: missing API key');
   }
   
   const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
@@ -143,14 +143,14 @@ export async function analyzeProfile(
     const text = response.text();
     
     if (!text) {
-      return { error: 'No response from AI model', status: 502 };
+      throw new Error('No response from AI model');
     }
     
     let report: Report;
     try {
       report = JSON.parse(text);
     } catch {
-      return { error: 'Invalid response format from AI', status: 502 };
+      throw new Error('Invalid response format from AI');
     }
     
     // Validate structure
@@ -158,16 +158,16 @@ export async function analyzeProfile(
         || !report.potentialChallenges || !report.leadershipStyles || !report.suitableRoles
         || !report.characterStatement || !report.developmentSummary || !report.growthPriorities
         || !report.growthFormula || !report.personalGrowthStatement) {
-      return { error: 'Incomplete response from AI', status: 502 };
+      throw new Error('Incomplete response from AI');
     }
     
     if (report.growthPriorities.length !== 5) {
-      return { error: 'Invalid growth priorities count', status: 502 };
+      throw new Error('Invalid growth priorities count');
     }
     
-    return { report, model: modelName };
+    return report;
   } catch (err) {
     console.error('Analysis error:', err);
-    return { error: 'Failed to generate analysis', status: 500 };
+    throw err;
   }
 }
