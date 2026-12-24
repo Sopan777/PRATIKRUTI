@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "api:dev": "tsx server/dev-api.ts"
+    "api:dev": "tsx --env-file=.env server/dev-api.ts"
   },
   "keywords": [],
   "author": "",

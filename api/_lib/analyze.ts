@@ -45,7 +45,7 @@ export async function analyzeProfile(
     return { error: 'Server configuration error: missing API key', status: 500 };
   }
   
-  const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
   
   try {
     const genAI = new GoogleGenerativeAI(apiKey);

@@ -1,0 +1,13 @@
+{"profile":{"person":{"name":"Test User","designation":"Manager","function":"Operations","eNo":"E100"},"path":"full",
+"guna":{"primary":"Rajas","tie":false,"scores":[
+{"id":"guna-sattva","label":"Sattva","code":"Sattva","group":"guna","archetype":"Sattva","mean":3.4,"percent":60},
+{"id":"guna-rajas","label":"Rajas","code":"Rajas","group":"guna","archetype":"Rajas","mean":4.2,"percent":80},
+{"id":"guna-tamas","label":"Tamas","code":"Tamas","group":"guna","archetype":"Tamas","mean":2.2,"percent":30}]},
+"dosha":{"primary":"Pitta","tie":false,"scores":[
+{"id":"dosha-vata","label":"Vata","code":"Vata","group":"dosha","archetype":"Vata","mean":3.6,"percent":65},
+{"id":"dosha-pitta","label":"Pitta","code":"Pitta","group":"dosha","archetype":"Pitta","mean":4.4,"percent":85},
+{"id":"dosha-kapha","label":"Kapha","code":"Kapha","group":"dosha","archetype":"Kapha","mean":3.0,"percent":50}]},
+"raashi":{"archetype":"Explorer","source":"assessed","top3":[{"label":"Explorer (Dhanu / Sagittarius Traits)","archetype":"Explorer","percent":85}]},
+"nakshatra":{"archetype":"Sage","source":"assessed","top3":[{"label":"Sage","archetype":"Sage","percent":80}]},
+"gotra":{"archetype":"Innovator","source":"assessed","top3":[{"label":"Vishwamitra – Innovator","archetype":"Innovator","percent":90}]},
+"indicators":[{"label":"Visionary","percent":88}]}}
