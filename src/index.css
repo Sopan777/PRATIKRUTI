@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: Mulish, sans-serif;
+    background-color: #F6EBD9;
+    color: #2E2A24;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Cormorant Garamond", serif;
+  }
+}
+
+@layer utilities {
+  /* Print styles for PDF */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    
+    body {
+      background-color: white;
+    }
+    
+    .print-break-inside-avoid {
+      break-inside: avoid;
+    }
+  }
+}
+
+@theme {
+  --color-saffron: #E07A1F;
+  --color-turmeric: #E9B44C;
+  --color-leaf: #5B7F3A;
+  --color-sage: #8FA77A;
+  --color-earth: #6B4226;
+  --color-sandal: #F6EBD9;
+  --color-ivory: #FFFBF3;
+  --color-ink: #2E2A24;
+  
+  --font-heading: "Cormorant Garamond", serif;
+  --font-body: Mulish, sans-serif;
+}

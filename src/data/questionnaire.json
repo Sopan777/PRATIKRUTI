@@ -1,0 +1,1502 @@
+{
+  "title": "PRATIKRUTI",
+  "scale": [
+    {
+      "value": 1,
+      "label": "Strongly disagree"
+    },
+    {
+      "value": 2,
+      "label": "Disagree"
+    },
+    {
+      "value": 3,
+      "label": "Neutral"
+    },
+    {
+      "value": 4,
+      "label": "Agree"
+    },
+    {
+      "value": 5,
+      "label": "Strongly agree"
+    }
+  ],
+  "instructions": [
+    "If Raashi, Nakshatra, Gotra are not known please leave the above cell blank and fill all the 234 Questions",
+    "If Raashi, Nakshatra, Gotra are known please answer only till Q75 following Q76 to Q234 can be left blank"
+  ],
+  "sections": [
+    {
+      "label": "Sattva",
+      "code": "Sattva",
+      "group": "guna",
+      "questions": [
+        {
+          "n": 1,
+          "text": "I remain calm under pressure."
+        },
+        {
+          "n": 2,
+          "text": "I prefer fairness over personal gain."
+        },
+        {
+          "n": 3,
+          "text": "People consider me trustworthy."
+        },
+        {
+          "n": 4,
+          "text": "I seek knowledge continuously."
+        },
+        {
+          "n": 5,
+          "text": "I admit mistakes openly."
+        },
+        {
+          "n": 6,
+          "text": "I listen carefully before responding."
+        },
+        {
+          "n": 7,
+          "text": "I enjoy helping others."
+        },
+        {
+          "n": 8,
+          "text": "I avoid unnecessary conflict."
+        },
+        {
+          "n": 9,
+          "text": "I can forgive easily."
+        },
+        {
+          "n": 10,
+          "text": "I prefer ethical decisions even when difficult."
+        },
+        {
+          "n": 11,
+          "text": "I think long term."
+        },
+        {
+          "n": 12,
+          "text": "I practice self-discipline."
+        },
+        {
+          "n": 13,
+          "text": "I reflect on my actions regularly."
+        },
+        {
+          "n": 14,
+          "text": "I value truth over popularity."
+        },
+        {
+          "n": 15,
+          "text": "I remain balanced during success and failure."
+        }
+      ],
+      "archetype": "Sattva",
+      "id": "guna-sattva"
+    },
+    {
+      "label": "Rajas",
+      "code": "Rajas",
+      "group": "guna",
+      "questions": [
+        {
+          "n": 16,
+          "text": "I like challenging targets."
+        },
+        {
+          "n": 17,
+          "text": "Winning motivates me strongly."
+        },
+        {
+          "n": 18,
+          "text": "I enjoy competition."
+        },
+        {
+          "n": 19,
+          "text": "I seek recognition for achievements."
+        },
+        {
+          "n": 20,
+          "text": "I take initiative quickly."
+        },
+        {
+          "n": 21,
+          "text": "I get restless when inactive."
+        },
+        {
+          "n": 22,
+          "text": "I prefer action over waiting."
+        },
+        {
+          "n": 23,
+          "text": "I enjoy leading projects."
+        },
+        {
+          "n": 24,
+          "text": "I pursue ambitious goals."
+        },
+        {
+          "n": 25,
+          "text": "I can be impatient."
+        },
+        {
+          "n": 26,
+          "text": "I prefer fast decision making."
+        },
+        {
+          "n": 27,
+          "text": "Achievement drives me."
+        },
+        {
+          "n": 28,
+          "text": "I enjoy influencing outcomes."
+        },
+        {
+          "n": 29,
+          "text": "I seek professional growth aggressively."
+        },
+        {
+          "n": 30,
+          "text": "I like measurable success."
+        }
+      ],
+      "archetype": "Rajas",
+      "id": "guna-rajas"
+    },
+    {
+      "label": "Tamas",
+      "code": "Tamas",
+      "group": "guna",
+      "questions": [
+        {
+          "n": 31,
+          "text": "I prefer familiar routines."
+        },
+        {
+          "n": 32,
+          "text": "I resist sudden change."
+        },
+        {
+          "n": 33,
+          "text": "I need time before making decisions."
+        },
+        {
+          "n": 34,
+          "text": "I enjoy sleeping more than average."
+        },
+        {
+          "n": 35,
+          "text": "I postpone difficult tasks."
+        },
+        {
+          "n": 36,
+          "text": "I avoid taking risks."
+        },
+        {
+          "n": 37,
+          "text": "I depend on others for motivation."
+        },
+        {
+          "n": 38,
+          "text": "I can remain inactive for long periods."
+        },
+        {
+          "n": 39,
+          "text": "I dislike uncertainty."
+        },
+        {
+          "n": 40,
+          "text": "I prefer stability over growth."
+        },
+        {
+          "n": 41,
+          "text": "I struggle to start new activities."
+        },
+        {
+          "n": 42,
+          "text": "I avoid confrontation."
+        },
+        {
+          "n": 43,
+          "text": "I feel mentally sluggish at times."
+        },
+        {
+          "n": 44,
+          "text": "I require strong external motivation."
+        },
+        {
+          "n": 45,
+          "text": "I find it difficult to change old habits."
+        }
+      ],
+      "archetype": "Tamas",
+      "id": "guna-tamas"
+    },
+    {
+      "label": "Vata",
+      "code": "Vata",
+      "group": "dosha",
+      "questions": [
+        {
+          "n": 46,
+          "text": "I generate many ideas."
+        },
+        {
+          "n": 47,
+          "text": "I adapt quickly."
+        },
+        {
+          "n": 48,
+          "text": "I enjoy variety."
+        },
+        {
+          "n": 49,
+          "text": "I speak rapidly."
+        },
+        {
+          "n": 50,
+          "text": "I become enthusiastic easily."
+        },
+        {
+          "n": 51,
+          "text": "I dislike repetitive work."
+        },
+        {
+          "n": 52,
+          "text": "I enjoy innovation."
+        },
+        {
+          "n": 53,
+          "text": "I multitask frequently."
+        },
+        {
+          "n": 54,
+          "text": "I am imaginative."
+        },
+        {
+          "n": 55,
+          "text": "I act spontaneously."
+        }
+      ],
+      "archetype": "Vata",
+      "id": "dosha-vata"
+    },
+    {
+      "label": "Pitta",
+      "code": "Pitta",
+      "group": "dosha",
+      "questions": [
+        {
+          "n": 56,
+          "text": "I enjoy solving complex problems."
+        },
+        {
+          "n": 57,
+          "text": "I naturally lead teams."
+        },
+        {
+          "n": 58,
+          "text": "I make decisions confidently."
+        },
+        {
+          "n": 59,
+          "text": "I prefer clear goals."
+        },
+        {
+          "n": 60,
+          "text": "I focus strongly on results."
+        },
+        {
+          "n": 61,
+          "text": "I challenge inefficiency."
+        },
+        {
+          "n": 62,
+          "text": "I enjoy competition."
+        },
+        {
+          "n": 63,
+          "text": "I am highly organized."
+        },
+        {
+          "n": 64,
+          "text": "I work intensely."
+        },
+        {
+          "n": 65,
+          "text": "I take responsibility readily."
+        }
+      ],
+      "archetype": "Pitta",
+      "id": "dosha-pitta"
+    },
+    {
+      "label": "Kapha",
+      "code": "Kapha",
+      "group": "dosha",
+      "questions": [
+        {
+          "n": 66,
+          "text": "People find me dependable."
+        },
+        {
+          "n": 67,
+          "text": "I remain patient under stress."
+        },
+        {
+          "n": 68,
+          "text": "I am a good listener."
+        },
+        {
+          "n": 69,
+          "text": "I prefer stable relationships."
+        },
+        {
+          "n": 70,
+          "text": "I work consistently."
+        },
+        {
+          "n": 71,
+          "text": "I support team harmony."
+        },
+        {
+          "n": 72,
+          "text": "I remain loyal to commitments."
+        },
+        {
+          "n": 73,
+          "text": "I avoid impulsive actions."
+        },
+        {
+          "n": 74,
+          "text": "I am emotionally steady."
+        },
+        {
+          "n": 75,
+          "text": "I value long-term stability."
+        }
+      ],
+      "archetype": "Kapha",
+      "id": "dosha-kapha"
+    },
+    {
+      "label": "Pioneer",
+      "code": "Poineer",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 76,
+          "text": "I enjoy starting new initiatives."
+        },
+        {
+          "n": 77,
+          "text": "I take risks before others."
+        }
+      ],
+      "archetype": "Pioneer",
+      "id": "indicator-pioneer"
+    },
+    {
+      "label": "Builder",
+      "code": "Builder",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 78,
+          "text": "I enjoy creating sustainable systems."
+        },
+        {
+          "n": 79,
+          "text": "I focus on long-term results."
+        }
+      ],
+      "archetype": "Builder",
+      "id": "indicator-builder"
+    },
+    {
+      "label": "Communicator",
+      "code": "Communicator",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 80,
+          "text": "I enjoy networking."
+        },
+        {
+          "n": 81,
+          "text": "I easily connect ideas and people."
+        }
+      ],
+      "archetype": "Communicator",
+      "id": "indicator-communicator"
+    },
+    {
+      "label": "Leader",
+      "code": "Leader",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 82,
+          "text": "People naturally follow me."
+        },
+        {
+          "n": 83,
+          "text": "I prefer taking responsibility."
+        }
+      ],
+      "archetype": "Leader",
+      "id": "indicator-leader"
+    },
+    {
+      "label": "Diplomat",
+      "code": "Diplomat",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 84,
+          "text": "I resolve disagreements successfully."
+        },
+        {
+          "n": 85,
+          "text": "I seek win-win outcomes."
+        }
+      ],
+      "archetype": "Diplomat",
+      "id": "indicator-diplomat"
+    },
+    {
+      "label": "Visionary",
+      "code": "Visonary",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 86,
+          "text": "I think about the future frequently."
+        },
+        {
+          "n": 87,
+          "text": "I challenge existing assumptions."
+        }
+      ],
+      "archetype": "Visionary",
+      "id": "indicator-visionary"
+    },
+    {
+      "label": "Sage",
+      "code": "Sage",
+      "group": "indicator",
+      "questions": [
+        {
+          "n": 88,
+          "text": "I enjoy reflection and self-development."
+        },
+        {
+          "n": 89,
+          "text": "People seek my advice."
+        }
+      ],
+      "archetype": "Sage",
+      "id": "indicator-sage"
+    },
+    {
+      "label": "Pioneer (Mesha / Aries Traits)",
+      "code": "PMA",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 90,
+          "text": "I enjoy initiating projects before others."
+        },
+        {
+          "n": 91,
+          "text": "I am comfortable taking risks."
+        },
+        {
+          "n": 92,
+          "text": "I prefer action over discussion."
+        },
+        {
+          "n": 93,
+          "text": "Challenges energize me."
+        },
+        {
+          "n": 94,
+          "text": "I often volunteer for difficult assignments."
+        }
+      ],
+      "archetype": "Pioneer",
+      "raashi": "Mesha",
+      "western": "Aries",
+      "id": "raashi-pioneer"
+    },
+    {
+      "label": "Builder (Vrishabha / Taurus Traits)",
+      "code": "BVT",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 95,
+          "text": "I focus on creating lasting value."
+        },
+        {
+          "n": 96,
+          "text": "Stability is important to me."
+        },
+        {
+          "n": 97,
+          "text": "I work patiently toward long-term goals."
+        },
+        {
+          "n": 98,
+          "text": "I prefer practical solutions."
+        },
+        {
+          "n": 99,
+          "text": "People rely on me for consistency."
+        }
+      ],
+      "archetype": "Builder",
+      "raashi": "Vrishabha",
+      "western": "Taurus",
+      "id": "raashi-builder"
+    },
+    {
+      "label": "Communicator (Mithuna / Gemini Traits)",
+      "code": "CMG",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 100,
+          "text": "I enjoy networking."
+        },
+        {
+          "n": 101,
+          "text": "I can explain complex ideas clearly."
+        },
+        {
+          "n": 102,
+          "text": "I learn quickly."
+        },
+        {
+          "n": 103,
+          "text": "I enjoy exchanging ideas."
+        },
+        {
+          "n": 104,
+          "text": "People describe me as versatile."
+        }
+      ],
+      "archetype": "Communicator",
+      "raashi": "Mithuna",
+      "western": "Gemini",
+      "id": "raashi-communicator"
+    },
+    {
+      "label": "Nurturer (Karka / Cancer Traits)",
+      "code": "NKC",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 105,
+          "text": "I naturally support others."
+        },
+        {
+          "n": 106,
+          "text": "Team well-being matters to me."
+        },
+        {
+          "n": 107,
+          "text": "I notice emotional needs."
+        },
+        {
+          "n": 108,
+          "text": "I enjoy mentoring."
+        },
+        {
+          "n": 109,
+          "text": "I create a sense of belonging."
+        }
+      ],
+      "archetype": "Nurturer",
+      "raashi": "Karka",
+      "western": "Cancer",
+      "id": "raashi-nurturer"
+    },
+    {
+      "label": "Leader (Simha / Leo Traits)",
+      "code": "LSL",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 110,
+          "text": "I am comfortable taking responsibility."
+        },
+        {
+          "n": 111,
+          "text": "People naturally follow my direction."
+        },
+        {
+          "n": 112,
+          "text": "I enjoy inspiring others."
+        },
+        {
+          "n": 113,
+          "text": "I can make decisions under pressure."
+        },
+        {
+          "n": 114,
+          "text": "Recognition motivates me."
+        }
+      ],
+      "archetype": "Leader",
+      "raashi": "Simha",
+      "western": "Leo",
+      "id": "raashi-leader"
+    },
+    {
+      "label": "Quality Champion (Kanya / Virgo Traits)",
+      "code": "QKV",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 115,
+          "text": "I pay close attention to detail."
+        },
+        {
+          "n": 116,
+          "text": "I seek continuous improvement."
+        },
+        {
+          "n": 117,
+          "text": "I enjoy solving process issues."
+        },
+        {
+          "n": 118,
+          "text": "Accuracy is important to me."
+        },
+        {
+          "n": 119,
+          "text": "I identify risks early."
+        }
+      ],
+      "archetype": "Quality Champion",
+      "raashi": "Kanya",
+      "western": "Virgo",
+      "id": "raashi-quality-champion"
+    },
+    {
+      "label": "Diplomat (Tula / Libra Traits)",
+      "code": "DTL",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 120,
+          "text": "I seek balanced solutions."
+        },
+        {
+          "n": 121,
+          "text": "I can mediate disagreements effectively."
+        },
+        {
+          "n": 122,
+          "text": "I value fairness strongly."
+        },
+        {
+          "n": 123,
+          "text": "I enjoy collaboration."
+        },
+        {
+          "n": 124,
+          "text": "I look for win-win outcomes."
+        }
+      ],
+      "archetype": "Diplomat",
+      "raashi": "Tula",
+      "western": "Libra",
+      "id": "raashi-diplomat"
+    },
+    {
+      "label": "Transformer (Vrischika / Scorpio Traits)",
+      "code": "TVS",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 125,
+          "text": "I can handle difficult transitions."
+        },
+        {
+          "n": 126,
+          "text": "I investigate root causes deeply."
+        },
+        {
+          "n": 127,
+          "text": "I am comfortable with change."
+        },
+        {
+          "n": 128,
+          "text": "I challenge established assumptions."
+        },
+        {
+          "n": 129,
+          "text": "I pursue truth beneath appearances."
+        }
+      ],
+      "archetype": "Transformer",
+      "raashi": "Vrischika",
+      "western": "Scorpio",
+      "id": "raashi-transformer"
+    },
+    {
+      "label": "Explorer (Dhanu / Sagittarius Traits)",
+      "code": "EDS",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 130,
+          "text": "I enjoy discovering new possibilities."
+        },
+        {
+          "n": 131,
+          "text": "Learning excites me."
+        },
+        {
+          "n": 132,
+          "text": "I think beyond immediate constraints."
+        },
+        {
+          "n": 133,
+          "text": "I enjoy travel and exposure."
+        },
+        {
+          "n": 134,
+          "text": "I question existing systems."
+        }
+      ],
+      "archetype": "Explorer",
+      "raashi": "Dhanu",
+      "western": "Sagittarius",
+      "id": "raashi-explorer"
+    },
+    {
+      "label": "Organizer (Makara / Capricorn Traits)",
+      "code": "OMC",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 135,
+          "text": "I convert plans into execution."
+        },
+        {
+          "n": 136,
+          "text": "I enjoy structured environments."
+        },
+        {
+          "n": 137,
+          "text": "I drive accountability."
+        },
+        {
+          "n": 138,
+          "text": "I focus on measurable outcomes."
+        },
+        {
+          "n": 139,
+          "text": "I stay committed despite obstacles."
+        }
+      ],
+      "archetype": "Organizer",
+      "raashi": "Makara",
+      "western": "Capricorn",
+      "id": "raashi-organizer"
+    },
+    {
+      "label": "Visionary (Kumbha / Aquarius Traits)",
+      "code": "VKA",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 140,
+          "text": "I think about future trends."
+        },
+        {
+          "n": 141,
+          "text": "I enjoy innovation."
+        },
+        {
+          "n": 142,
+          "text": "I challenge conventional thinking."
+        },
+        {
+          "n": 143,
+          "text": "I enjoy transformational ideas."
+        },
+        {
+          "n": 144,
+          "text": "I see opportunities before others."
+        }
+      ],
+      "archetype": "Visionary",
+      "raashi": "Kumbha",
+      "western": "Aquarius",
+      "id": "raashi-visionary"
+    },
+    {
+      "label": "Sage (Meena / Pisces Traits)",
+      "code": "SMP",
+      "group": "raashi",
+      "questions": [
+        {
+          "n": 145,
+          "text": "I reflect deeply on life."
+        },
+        {
+          "n": 146,
+          "text": "I seek meaning in experiences."
+        },
+        {
+          "n": 147,
+          "text": "People come to me for advice."
+        },
+        {
+          "n": 148,
+          "text": "I trust intuition."
+        },
+        {
+          "n": 149,
+          "text": "I value personal growth."
+        }
+      ],
+      "archetype": "Sage",
+      "raashi": "Meena",
+      "western": "Pisces",
+      "id": "raashi-sage"
+    },
+    {
+      "label": "Pioneer    -    Ashwini, Bharani, Krittika",
+      "code": "P",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 150,
+          "text": "I enjoy taking the first step when others hesitate."
+        },
+        {
+          "n": 151,
+          "text": "I willingly accept challenges and uncertainty."
+        },
+        {
+          "n": 152,
+          "text": "I like exploring new possibilities and opportunities."
+        },
+        {
+          "n": 153,
+          "text": "I am comfortable leading change and new initiatives."
+        },
+        {
+          "n": 154,
+          "text": "I prefer action over prolonged discussion."
+        }
+      ],
+      "archetype": "Pioneer",
+      "nakshatras": [
+        "Ashwini",
+        "Bharani",
+        "Krittika"
+      ],
+      "id": "nakshatra-pioneer"
+    },
+    {
+      "label": "Creator    -    Rohini, Hasta, Chitra",
+      "code": "C",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 155,
+          "text": "I enjoy building new systems."
+        },
+        {
+          "n": 156,
+          "text": "I turn ideas into reality."
+        },
+        {
+          "n": 157,
+          "text": "I like creating useful solutions."
+        },
+        {
+          "n": 158,
+          "text": "I see opportunities for improvement."
+        },
+        {
+          "n": 159,
+          "text": "I enjoy craftsmanship."
+        }
+      ],
+      "archetype": "Creator",
+      "nakshatras": [
+        "Rohini",
+        "Hasta",
+        "Chitra"
+      ],
+      "id": "nakshatra-creator"
+    },
+    {
+      "label": "Explorer    -    Mrigashira, Swati, Moola",
+      "code": "E",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 160,
+          "text": "I seek new perspectives."
+        },
+        {
+          "n": 161,
+          "text": "Variety motivates me."
+        },
+        {
+          "n": 162,
+          "text": "I enjoy experimentation."
+        },
+        {
+          "n": 163,
+          "text": "I embrace uncertainty."
+        },
+        {
+          "n": 164,
+          "text": "Learning energizes me."
+        }
+      ],
+      "archetype": "Explorer",
+      "nakshatras": [
+        "Mrigashira",
+        "Swati",
+        "Moola"
+      ],
+      "id": "nakshatra-explorer"
+    },
+    {
+      "label": "Teacher    -    Punarvasu, Pushya, Shravana",
+      "code": "T",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 165,
+          "text": "I enjoy sharing knowledge."
+        },
+        {
+          "n": 166,
+          "text": "Helping others learn is fulfilling."
+        },
+        {
+          "n": 167,
+          "text": "I explain concepts clearly."
+        },
+        {
+          "n": 168,
+          "text": "Mentoring comes naturally."
+        },
+        {
+          "n": 169,
+          "text": "I value lifelong learning."
+        }
+      ],
+      "archetype": "Teacher",
+      "nakshatras": [
+        "Punarvasu",
+        "Pushya",
+        "Shravana"
+      ],
+      "id": "nakshatra-teacher"
+    },
+    {
+      "label": "Transformer    -    Ardra, Shatabhisha, Dhanishta",
+      "code": "T",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 170,
+          "text": "I enjoy improving systems, processes, and ways of working."
+        },
+        {
+          "n": 171,
+          "text": "I embrace change and help others adapt to it."
+        },
+        {
+          "n": 172,
+          "text": "I challenge outdated ideas and encourage innovation."
+        },
+        {
+          "n": 173,
+          "text": "I see obstacles as opportunities for growth and improvement."
+        },
+        {
+          "n": 174,
+          "text": "I am motivated to create lasting positive change."
+        }
+      ],
+      "archetype": "Transformer",
+      "nakshatras": [
+        "Ardra",
+        "Shatabhisha",
+        "Dhanishta"
+      ],
+      "id": "nakshatra-transformer"
+    },
+    {
+      "label": "Leader    -    Magha, Uttara Ashadha, Revati",
+      "code": "L",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 175,
+          "text": "I naturally take responsibility when direction is needed."
+        },
+        {
+          "n": 176,
+          "text": "People often look to me for guidance and decision-making."
+        },
+        {
+          "n": 177,
+          "text": "I inspire others to work toward a common goal."
+        },
+        {
+          "n": 178,
+          "text": "I remain confident and composed during challenging situations."
+        },
+        {
+          "n": 179,
+          "text": "I am willing to make difficult decisions for the greater good."
+        }
+      ],
+      "archetype": "Leader",
+      "nakshatras": [
+        "Magha",
+        "Uttara Ashadha",
+        "Revati"
+      ],
+      "id": "nakshatra-leader"
+    },
+    {
+      "label": "Harmonizer    -    Purva Phalguni, Uttara Phalguni, Anuradha",
+      "code": "H",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 180,
+          "text": "I enjoy bringing people together and building strong relationships."
+        },
+        {
+          "n": 181,
+          "text": "I naturally seek cooperation and win-win solutions."
+        },
+        {
+          "n": 182,
+          "text": "I help resolve conflicts and misunderstandings."
+        },
+        {
+          "n": 183,
+          "text": "I make others feel welcomed, valued, and included."
+        },
+        {
+          "n": 184,
+          "text": "I prefer teamwork and collaboration over competition."
+        }
+      ],
+      "archetype": "Harmonizer",
+      "nakshatras": [
+        "Purva Phalguni",
+        "Uttara Phalguni",
+        "Anuradha"
+      ],
+      "id": "nakshatra-harmonizer"
+    },
+    {
+      "label": "Strategist    -    Vishakha, Jyeshtha, Purva Bhadrapada",
+      "code": "S",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 185,
+          "text": "I enjoy analyzing situations before taking action."
+        },
+        {
+          "n": 186,
+          "text": "I naturally look for patterns, risks, and opportunities."
+        },
+        {
+          "n": 187,
+          "text": "I develop plans that balance short-term needs with long-term goals."
+        },
+        {
+          "n": 188,
+          "text": "I prefer making decisions based on logic, facts, and evidence."
+        },
+        {
+          "n": 189,
+          "text": "I enjoy solving complex problems and optimizing systems."
+        }
+      ],
+      "archetype": "Strategist",
+      "nakshatras": [
+        "Vishakha",
+        "Jyeshtha",
+        "Purva Bhadrapada"
+      ],
+      "id": "nakshatra-strategist"
+    },
+    {
+      "label": "Sage    -    Ashlesha, Purva Ashadha, Uttara Bhadrapada",
+      "code": "S",
+      "group": "nakshatra",
+      "questions": [
+        {
+          "n": 190,
+          "text": "I enjoy reflecting deeply before making important decisions."
+        },
+        {
+          "n": 191,
+          "text": "People often seek my advice or perspective."
+        },
+        {
+          "n": 192,
+          "text": "I am interested in understanding the deeper meaning behind events."
+        },
+        {
+          "n": 193,
+          "text": "I value wisdom and learning more than recognition or status."
+        },
+        {
+          "n": 194,
+          "text": "I remain calm and balanced during challenging situations."
+        }
+      ],
+      "archetype": "Sage",
+      "nakshatras": [
+        "Ashlesha",
+        "Purva Ashadha",
+        "Uttara Bhadrapada"
+      ],
+      "id": "nakshatra-sage"
+    },
+    {
+      "label": "Kashyapa – Systems Thinker",
+      "code": "K",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 195,
+          "text": "I naturally see interconnections."
+        },
+        {
+          "n": 196,
+          "text": "I prefer holistic solutions."
+        },
+        {
+          "n": 197,
+          "text": "I think in terms of systems."
+        },
+        {
+          "n": 198,
+          "text": "I consider long-term effects."
+        },
+        {
+          "n": 199,
+          "text": "I can integrate diverse perspectives."
+        }
+      ],
+      "gotra": "Kashyapa",
+      "archetype": "Systems Thinker",
+      "id": "gotra-systems-thinker"
+    },
+    {
+      "label": "Bharadwaja – Scientist",
+      "code": "B",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 200,
+          "text": "I value evidence-based decisions."
+        },
+        {
+          "n": 201,
+          "text": "I enjoy research."
+        },
+        {
+          "n": 202,
+          "text": "Facts are important to me."
+        },
+        {
+          "n": 203,
+          "text": "I seek objective understanding."
+        },
+        {
+          "n": 204,
+          "text": "I enjoy experimentation."
+        }
+      ],
+      "gotra": "Bharadwaja",
+      "archetype": "Scientist",
+      "id": "gotra-scientist"
+    },
+    {
+      "label": "Vashishta – Mentor",
+      "code": "V",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 205,
+          "text": "People seek my guidance."
+        },
+        {
+          "n": 206,
+          "text": "I enjoy developing others."
+        },
+        {
+          "n": 207,
+          "text": "I provide balanced advice."
+        },
+        {
+          "n": 208,
+          "text": "Teaching energizes me."
+        },
+        {
+          "n": 209,
+          "text": "I help others reach potential."
+        }
+      ],
+      "gotra": "Vashishta",
+      "archetype": "Mentor",
+      "id": "gotra-mentor"
+    },
+    {
+      "label": "Atri – Healer",
+      "code": "A",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 210,
+          "text": "I am sensitive to others' well-being."
+        },
+        {
+          "n": 211,
+          "text": "I enjoy helping people recover."
+        },
+        {
+          "n": 212,
+          "text": "I naturally support others."
+        },
+        {
+          "n": 213,
+          "text": "I remain calm during difficulties."
+        },
+        {
+          "n": 214,
+          "text": "Compassion guides my actions."
+        }
+      ],
+      "gotra": "Atri",
+      "archetype": "Healer",
+      "id": "gotra-healer"
+    },
+    {
+      "label": "Gautama – Rationalist",
+      "code": "G",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 215,
+          "text": "Logic guides my decisions."
+        },
+        {
+          "n": 216,
+          "text": "I enjoy critical thinking."
+        },
+        {
+          "n": 217,
+          "text": "I question assumptions."
+        },
+        {
+          "n": 218,
+          "text": "I focus on facts over emotions."
+        },
+        {
+          "n": 219,
+          "text": "I value objectivity."
+        }
+      ],
+      "gotra": "Gautama",
+      "archetype": "Rationalist",
+      "id": "gotra-rationalist"
+    },
+    {
+      "label": "Vishwamitra – Innovator",
+      "code": "V",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 220,
+          "text": "I challenge traditional boundaries."
+        },
+        {
+          "n": 221,
+          "text": "I enjoy pioneering ideas."
+        },
+        {
+          "n": 222,
+          "text": "I take calculated risks."
+        },
+        {
+          "n": 223,
+          "text": "I seek transformation."
+        },
+        {
+          "n": 224,
+          "text": "Innovation excites me."
+        }
+      ],
+      "gotra": "Vishwamitra",
+      "archetype": "Innovator",
+      "id": "gotra-innovator"
+    },
+    {
+      "label": "Jamadagni – Disciplined Executor",
+      "code": "J",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 225,
+          "text": "I hold myself accountable."
+        },
+        {
+          "n": 226,
+          "text": "I value discipline."
+        },
+        {
+          "n": 227,
+          "text": "I persist despite challenges."
+        },
+        {
+          "n": 228,
+          "text": "Consistency matters to me."
+        },
+        {
+          "n": 229,
+          "text": "I honor commitments rigorously."
+        }
+      ],
+      "gotra": "Jamadagni",
+      "archetype": "Disciplined Executor",
+      "id": "gotra-disciplined-executor"
+    },
+    {
+      "label": "Agastya – Transformer",
+      "code": "A",
+      "group": "gotra",
+      "questions": [
+        {
+          "n": 230,
+          "text": "I thrive in changing environments."
+        },
+        {
+          "n": 231,
+          "text": "I help others adapt."
+        },
+        {
+          "n": 232,
+          "text": "I enjoy solving difficult challenges."
+        },
+        {
+          "n": 233,
+          "text": "I create order from complexity."
+        },
+        {
+          "n": 234,
+          "text": "Transformation motivates me."
+        }
+      ],
+      "gotra": "Agastya",
+      "archetype": "Transformer",
+      "id": "gotra-transformer"
+    }
+  ],
+  "reference": {
+    "gunaMotivation": {
+      "Sattva": "Service, ethics, wisdom",
+      "Rajas": "Achievement, impact",
+      "Tamas": "Stability, security"
+    },
+    "doshaStyle": {
+      "Vata": "Idea Generator",
+      "Pitta": "Decision Maker",
+      "Kapha": "Stabilizer"
+    },
+    "raashiArchetype": {
+      "Mesha": "Pioneer",
+      "Vrishabha": "Builder",
+      "Mithuna": "Communicator",
+      "Karka": "Nurturer",
+      "Simha": "Leader",
+      "Kanya": "Quality Champion",
+      "Tula": "Diplomat",
+      "Vrischika": "Transformer",
+      "Dhanu": "Explorer",
+      "Makara": "Organizer",
+      "Kumbha": "Visionary",
+      "Meena": "Sage"
+    },
+    "raashiWestern": {
+      "Mesha": "Aries",
+      "Vrishabha": "Taurus",
+      "Mithuna": "Gemini",
+      "Karka": "Cancer",
+      "Simha": "Leo",
+      "Kanya": "Virgo",
+      "Tula": "Libra",
+      "Vrischika": "Scorpio",
+      "Dhanu": "Sagittarius",
+      "Makara": "Capricorn",
+      "Kumbha": "Aquarius",
+      "Meena": "Pisces"
+    },
+    "nakshatraArchetype": {
+      "Ashwini": "Pioneer",
+      "Bharani": "Pioneer",
+      "Krittika": "Pioneer",
+      "Rohini": "Creator",
+      "Hasta": "Creator",
+      "Chitra": "Creator",
+      "Mrigashira": "Explorer",
+      "Swati": "Explorer",
+      "Moola": "Explorer",
+      "Punarvasu": "Teacher",
+      "Pushya": "Teacher",
+      "Shravana": "Teacher",
+      "Ardra": "Transformer",
+      "Shatabhisha": "Transformer",
+      "Dhanishta": "Transformer",
+      "Magha": "Leader",
+      "Uttara Ashadha": "Leader",
+      "Revati": "Leader",
+      "Purva Phalguni": "Harmonizer",
+      "Uttara Phalguni": "Harmonizer",
+      "Anuradha": "Harmonizer",
+      "Vishakha": "Strategist",
+      "Jyeshtha": "Strategist",
+      "Purva Bhadrapada": "Strategist",
+      "Ashlesha": "Sage",
+      "Purva Ashadha": "Sage",
+      "Uttara Bhadrapada": "Sage"
+    },
+    "gotraArchetype": {
+      "Kashyapa": "Systems Thinker",
+      "Bharadwaja": "Scientist",
+      "Vashishta": "Mentor",
+      "Atri": "Healer",
+      "Gautama": "Rationalist",
+      "Vishwamitra": "Innovator",
+      "Jamadagni": "Disciplined Executor",
+      "Agastya": "Transformer"
+    }
+  },
+  "promptTemplate": "Using Pratikruti model can you please give me the 1. pratikruti character signature for Rajas, Pitta, Nakshatra cluster - Sage, Raashi - Explorer, Gotra - Innovator and 2. Character essence, 3.Character profile, 4. Core strengths, 5. Potential challenges, 6. Natural leadership styles, 7. Suitable role, 8. Pratikruti character statement, 9. Development summary, 10. Top 5 Growth priorities with current, future and actions, 11. Pratikruti growth formula, with continue doing, reduce and develop, 12. Personal growth statement"
+}
