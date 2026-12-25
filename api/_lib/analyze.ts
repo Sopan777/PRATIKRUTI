@@ -42,7 +42,7 @@ export async function analyzeProfile(
   // Check API key
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error('Server configuration error: missing API key');
+    return analyzeWithNvidia(profile);
   }
   
   const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -190,7 +190,78 @@ export async function analyzeProfile(
     
     return report;
   } catch (err) {
-    console.error('Analysis error:', err);
-    throw err;
+    console.error('Gemini failed, falling back to NVIDIA:', err);
+    try {
+      return await analyzeWithNvidia(profile);
+    } catch (nvErr) {
+      console.error('NVIDIA fallback failed:', nvErr);
+      throw err;
+    }
   }
+}
+
+// ---------- NVIDIA NIM fallback (OpenAI-compatible API) ----------
+const REPORT_JSON_SHAPE = `{
+  "signature": string,
+  "essence": string,
+  "profile": string,
+  "coreStrengths": string[5-7],
+  "potentialChallenges": string[4-6],
+  "leadershipStyles": string[3-5],
+  "suitableRoles": string[5-8],
+  "characterStatement": string,
+  "developmentSummary": string,
+  "growthPriorities": [exactly 5 x { "area": string, "current": string, "future": string, "actions": string[] }],
+  "growthFormula": { "continueDoing": string[], "reduce": string[], "develop": string[] },
+  "personalGrowthStatement": string
+}`;
+
+function checkReport(report: Report): Report {
+  if (!report?.signature || !report.essence || !report.profile || !report.coreStrengths
+      || !report.potentialChallenges || !report.leadershipStyles || !report.suitableRoles
+      || !report.characterStatement || !report.developmentSummary || !report.growthPriorities
+      || !report.growthFormula || !report.personalGrowthStatement) {
+    throw new Error('Incomplete response from AI');
+  }
+  if (report.growthPriorities.length > 5) report.growthPriorities = report.growthPriorities.slice(0, 5);
+  if (report.growthPriorities.length !== 5) throw new Error('Invalid growth priorities count');
+  return report;
+}
+
+async function analyzeWithNvidia(profile: Profile): Promise<Report> {
+  const apiKey = process.env.NVIDIA_API_KEY;
+  if (!apiKey) throw new Error('Server configuration error: missing NVIDIA API key');
+  const models = [process.env.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b', 'qwen/qwen4-35b-a3b']
+    .filter((m, i, a) => a.indexOf(m) === i);
+  const userContent = `${buildModelContext()}\n\n${buildUserPrompt(profile)}\n\n` +
+    `Respond with ONLY a valid JSON object (no markdown) with exactly this shape:\n${REPORT_JSON_SHAPE}`;
+
+  let lastErr: unknown;
+  for (const model of models) {
+    try {
+      const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: buildSystemInstruction() },
+            { role: 'user', content: userContent },
+          ],
+          temperature: 0.7,
+          max_tokens: 4096,
+          response_format: { type: 'json_object' },
+          chat_template_kwargs: { enable_thinking: false, thinking: false },
+        }),
+      });
+      if (!res.ok) throw new Error(`NVIDIA ${model} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const data = await res.json() as { choices?: { message?: { content?: string } }[] };
+      let text = data.choices?.[0]?.message?.content ?? '';
+      text = text.replace(/^[\s\S]*?(\{)/, '$1').replace(/\}[^}]*$/, '}');
+      return checkReport(JSON.parse(text) as Report);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
 }
