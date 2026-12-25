@@ -1,5 +1,7 @@
 import type { Profile } from '../../src/lib/types';
-import questionnaireData from '../../src/data/questionnaire.json';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const questionnaireData = require('../../src/data/questionnaire.json');
 
 export function validateProfile(profile: Profile): string | null {
   // Validate person info

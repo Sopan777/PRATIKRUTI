@@ -15,7 +15,7 @@ A responsive, Ayurveda-themed web application that maps Ayurvedic Gunas, Doshas,
 - **Frontend**: React 18 + TypeScript + Vite + Tailwind CSS
 - **Routing**: react-router-dom
 - **Backend**: Vercel serverless functions
-- **AI**: Google Gemini API (`gemini-3.5-flash`)
+- **AI**: Google Gemini API (`gemini-3.5-flash-lite`)
 - **Sharing**: lz-string for URL compression
 
 ## Setup
@@ -38,7 +38,7 @@ Edit `.env` and add your Google Gemini API key:
 
 ```
 GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 **Important**: Never commit `.env` to version control. The API key must remain server-side only.
@@ -115,7 +115,7 @@ In the Vercel dashboard:
 
 1. Go to your project → Settings → Environment Variables
 2. Add `GEMINI_API_KEY` with your API key
-3. Optionally add `GEMINI_MODEL` (defaults to `gemini-3.5-flash`)
+3. Optionally add `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
 
 ### 4. Deploy to Production
 

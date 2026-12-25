@@ -1,5 +1,7 @@
 import type { Profile } from '../../src/lib/types';
-import questionnaireData from '../../src/data/questionnaire.json';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const questionnaireData = require('../../src/data/questionnaire.json');
 
 export function buildSystemInstruction(): string {
   return `You are a Pratikruti model expert. Pratikruti maps Ayurvedic Gunas, Doshas and Vedic archetypes (Raashi, Nakshatra cluster, Gotra) to workplace character and leadership. Use ONLY the model provided below. Be specific, warm and practical. No medical, astrological-prediction or fortune-telling claims.`;

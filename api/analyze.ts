@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { analyzeProfile } from './_lib/analyze';
+import { analyzeProfile } from './_lib/analyze.js';
 import type { Profile } from '../src/lib/types';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -28,7 +28,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   
   try {
     const report = await analyzeProfile(profile, clientIp);
-    return res.status(200).json({ report, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash' });
+    return res.status(200).json({ report, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     if (message.includes('Rate limit')) {

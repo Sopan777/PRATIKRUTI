@@ -1,8 +1,8 @@
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import type { Profile, Report } from '../../src/lib/types';
-import { validateProfile } from './validate';
-import { buildSystemInstruction, buildModelContext, buildUserPrompt } from './prompt';
-import { reportSchema } from './schema';
+import { validateProfile } from './validate.js';
+import { buildSystemInstruction, buildModelContext, buildUserPrompt } from './prompt.js';
+import { reportSchema } from './schema.js';
 
 // Simple in-memory rate limiter
 const rateLimiter = new Map<string, number[]>();
@@ -45,7 +45,7 @@ export async function analyzeProfile(
     throw new Error('Server configuration error: missing API key');
   }
   
-  const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+  const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
@@ -138,7 +138,30 @@ export async function analyzeProfile(
     const userPrompt = buildUserPrompt(profile);
     const fullPrompt = `${modelContext}\n\n${userPrompt}`;
     
-    const result = await model.generateContent(fullPrompt);
+    // Retry busy/overloaded errors, then fall back to other cheap models
+    const fallbacks = [modelName, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest']
+      .filter((m, i, a) => a.indexOf(m) === i);
+    let result: Awaited<ReturnType<typeof model.generateContent>> | undefined;
+    let lastErr: unknown;
+    for (const name of fallbacks) {
+      const m = name === modelName ? model : genAI.getGenerativeModel({
+        model: name,
+        systemInstruction: buildSystemInstruction(),
+        generationConfig: model.generationConfig,
+      });
+      for (let attempt = 0; attempt < 2 && !result; attempt++) {
+        try {
+          result = await m.generateContent(fullPrompt);
+        } catch (e) {
+          lastErr = e;
+          const status = (e as { status?: number }).status;
+          if (status !== 503 && status !== 429 && status !== 500) throw e;
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+      if (result) break;
+    }
+    if (!result) throw lastErr;
     const response = result.response;
     const text = response.text();
     
