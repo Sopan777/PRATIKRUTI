@@ -10,10 +10,19 @@
                                              "maxDuration":  60,
                                              "includeFiles":  "src/data/questionnaire.json"
                                          },
+                      "api/track.ts":  {
+                                           "maxDuration":  10
+                                       },
                       "api/admin/status.ts":  {
                                                   "maxDuration":  60,
                                                   "includeFiles":  "src/data/questionnaire.json"
                                               },
+                      "api/admin/stats.ts":  {
+                                                 "maxDuration":  30
+                                             },
+                      "api/admin/settings.ts":  {
+                                                    "maxDuration":  10
+                                                },
                       "api/admin/test-report.ts":  {
                                                        "maxDuration":  60,
                                                        "includeFiles":  "src/data/questionnaire.json"

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
+import { AdminAnalytics } from './AdminAnalytics';
 
 interface StatusData {
   providers: {
@@ -38,7 +39,11 @@ interface StatusData {
       full: number;
     };
     sectionCount: number;
-    rateLimit: string;
+    rateLimit: {
+      perIpPerHour: number;
+      globalPerHour: number;
+      dbConnected: boolean;
+    };
   };
 }
 
@@ -61,6 +66,7 @@ export function Admin() {
   const [loading, setLoading] = useState(false);
   const [testResults, setTestResults] = useState<Record<string, TestResult>>({});
   const [testingProvider, setTestingProvider] = useState<string | null>(null);
+  const [currentTab, setCurrentTab] = useState<'status' | 'analytics'>('status');
 
   useEffect(() => {
     const token = sessionStorage.getItem('adminToken');
@@ -270,7 +276,35 @@ export function Admin() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6 flex items-center justify-between">
+        {/* Tabs */}
+        <div className="mb-6 flex gap-2 border-b border-sage/20">
+          <button
+            onClick={() => setCurrentTab('status')}
+            className={`px-4 py-2 font-medium transition-colors ${
+              currentTab === 'status'
+                ? 'text-maroon border-b-2 border-maroon'
+                : 'text-ink/60 hover:text-ink'
+            }`}
+          >
+            Status
+          </button>
+          <button
+            onClick={() => setCurrentTab('analytics')}
+            className={`px-4 py-2 font-medium transition-colors ${
+              currentTab === 'analytics'
+                ? 'text-maroon border-b-2 border-maroon'
+                : 'text-ink/60 hover:text-ink'
+            }`}
+          >
+            Analytics
+          </button>
+        </div>
+
+        {currentTab === 'analytics' ? (
+          <AdminAnalytics token={sessionStorage.getItem('adminToken') || ''} />
+        ) : (
+          <>
+            <div className="mb-6 flex items-center justify-between">
           <div>
             {lastRefresh && (
               <p className="text-sm text-ink/60">
@@ -417,10 +451,13 @@ export function Admin() {
                   <span className="text-ink/60 block mb-1">Section Count</span>
                   <span className="font-medium text-2xl">{status.app.sectionCount}</span>
                 </div>
-                <div className="sm:col-span-3">
-                  <span className="text-ink/60 block mb-1">Rate Limit</span>
-                  <span className="font-medium">{status.app.rateLimit}</span>
-                </div>
+                  <div className="sm:col-span-3">
+                    <span className="text-ink/60 block mb-1">Rate Limit</span>
+                    <span className="font-medium">
+                      Per IP: {status.app.rateLimit.perIpPerHour}/hour | Global: {status.app.rateLimit.globalPerHour}/hour
+                      {' '}({status.app.rateLimit.dbConnected ? 'DB connected' : 'In-memory fallback'})
+                    </span>
+                  </div>
               </div>
             </div>
 
@@ -490,6 +527,8 @@ export function Admin() {
               ))}
             </div>
           </div>
+        )}
+          </>
         )}
       </main>
 

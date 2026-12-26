@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import Logo from '../components/Logo';
 import Footer from '../components/Footer';
 import { hasProgress, clearProgress } from '../lib/storage';
+import { track } from '../lib/track';
+import { useEffect } from 'react';
 
 const lenses = [
   {
@@ -48,6 +50,10 @@ export function Landing() {
   const [showResume, setShowResume] = useState(hasProgress());
   const [step, setStep] = useState<'hero' | 'choose'>('hero');
 
+  useEffect(() => {
+    track({ type: 'page_view', path: '/' });
+  }, []);
+
   const begin = () => {
     if (showResume) navigate('/quiz');
     else {
@@ -65,6 +71,7 @@ export function Landing() {
 
   const select = (path: 'quick' | 'full') => {
     clearProgress();
+    track({ type: 'test_start', testType: path });
     navigate('/quiz', { state: { selectedPath: path } });
   };
 

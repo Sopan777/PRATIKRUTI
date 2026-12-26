@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getShareUrls, nativeShare, copyToClipboard } from '../lib/share';
+import { track } from '../lib/track';
 
 interface ShareBarProps {
   hash: string;
@@ -13,6 +14,7 @@ export function ShareBar({ hash, onDownloadPdf }: ShareBarProps) {
   
   const handleNativeShare = async () => {
     await nativeShare(hash);
+    track({ type: 'share_click' });
   };
   
   const handleCopy = async () => {
@@ -20,7 +22,12 @@ export function ShareBar({ hash, onDownloadPdf }: ShareBarProps) {
     if (success) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      track({ type: 'share_click' });
     }
+  };
+  
+  const handleWhatsAppClick = () => {
+    track({ type: 'share_click' });
   };
   
   return (
@@ -40,6 +47,7 @@ export function ShareBar({ hash, onDownloadPdf }: ShareBarProps) {
           href={urls.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={handleWhatsAppClick}
           className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
         >
           WhatsApp

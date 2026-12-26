@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { isAdminEnabled, verifyToken, extractBearerToken } from '../_lib/auth.js';
+import { isDbConnected, getSettings, getCurrentHourGlobalCount } from '../_lib/db.js';
 
 interface ProviderStatus {
   configured: boolean;
@@ -31,7 +32,11 @@ interface StatusResponse {
       full: number;
     };
     sectionCount: number;
-    rateLimit: string;
+    rateLimit: {
+      perIpPerHour: number;
+      globalPerHour: number;
+      dbConnected: boolean;
+    };
   };
 }
 
@@ -127,9 +132,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   
   // Run health checks in parallel
-  const [geminiHealth, nvidiaHealth] = await Promise.all([
+  const [geminiHealth, nvidiaHealth, settings] = await Promise.all([
     checkGeminiHealth(),
-    checkNvidiaHealth()
+    checkNvidiaHealth(),
+    getSettings().catch(() => ({ perIpPerHour: 10, globalPerHour: 200 }))
   ]);
   
   const response: StatusResponse = {
@@ -158,7 +164,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         full: 234
       },
       sectionCount: 23,
-      rateLimit: '10 requests/hour'
+      rateLimit: {
+        perIpPerHour: settings.perIpPerHour,
+        globalPerHour: settings.globalPerHour,
+        dbConnected: isDbConnected(),
+      }
     }
   };
   

@@ -3,16 +3,17 @@ import type { Profile, Report } from '../../src/lib/types';
 import { validateProfile } from './validate.js';
 import { buildSystemInstruction, buildModelContext, buildUserPrompt } from './prompt.js';
 import { reportSchema } from './schema.js';
+import { checkRateLimit as checkDbRateLimit, trackEvent } from './db.js';
 
-// Simple in-memory rate limiter
-const rateLimiter = new Map<string, number[]>();
+// In-memory fallback rate limiter
+const rateLimiterFallback = new Map<string, number[]>();
 const MAX_REQUESTS_PER_HOUR = 10;
 
-function checkRateLimit(ip: string): boolean {
+function checkRateLimitFallback(ip: string): boolean {
   const now = Date.now();
   const hourAgo = now - 60 * 60 * 1000;
   
-  const requests = rateLimiter.get(ip) || [];
+  const requests = rateLimiterFallback.get(ip) || [];
   const recentRequests = requests.filter(t => t > hourAgo);
   
   if (recentRequests.length >= MAX_REQUESTS_PER_HOUR) {
@@ -20,8 +21,18 @@ function checkRateLimit(ip: string): boolean {
   }
   
   recentRequests.push(now);
-  rateLimiter.set(ip, recentRequests);
+  rateLimiterFallback.set(ip, recentRequests);
   return true;
+}
+
+async function checkRateLimit(ip: string): Promise<boolean> {
+  try {
+    const result = await checkDbRateLimit(ip);
+    return result.allowed;
+  } catch {
+    // Fall back to in-memory limiter
+    return checkRateLimitFallback(ip);
+  }
 }
 
 export interface AnalysisResult {
@@ -36,7 +47,10 @@ export async function analyzeProfile(
   forceProvider?: 'gemini' | 'nvidia'
 ): Promise<AnalysisResult> {
   // Rate limiting
-  if (!checkRateLimit(clientIp)) {
+  const allowed = await checkRateLimit(clientIp);
+  if (!allowed) {
+    // Track rate limit event
+    await trackEvent({ type: 'rate_limited' }).catch(() => {});
     throw new Error('Rate limit exceeded');
   }
   
@@ -45,6 +59,8 @@ export async function analyzeProfile(
   if (validationError) {
     throw new Error(validationError);
   }
+  
+  const startTime = Date.now();
   
   // Check force provider
   if (forceProvider === 'nvidia') {
@@ -204,15 +220,56 @@ export async function analyzeProfile(
       throw new Error('Invalid growth priorities count');
     }
     
+    const duration = Date.now() - startTime;
+    
+    // Track successful report generation
+    await trackEvent({
+      type: 'report_generated',
+      provider: 'gemini',
+      model: modelName,
+      durationMs: duration,
+      ok: true,
+    }).catch(() => {});
+    
     return { report, provider: 'gemini', model: modelName };
   } catch (err) {
     console.error('Gemini failed, falling back to NVIDIA:', err);
+    
+    // Track failed report generation
+    const duration = Date.now() - startTime;
+    await trackEvent({
+      type: 'report_failed',
+      provider: 'gemini',
+      model: modelName,
+      durationMs: duration,
+      ok: false,
+    }).catch(() => {});
+    
     if (forceProvider === 'gemini') throw err;
     try {
       const result = await analyzeWithNvidia(profile);
+      
+      // Track successful NVIDIA report
+      await trackEvent({
+        type: 'report_generated',
+        provider: 'nvidia',
+        model: result.model,
+        durationMs: Date.now() - startTime,
+        ok: true,
+      }).catch(() => {});
+      
       return { report: result.report, provider: 'nvidia', model: result.model };
     } catch (nvErr) {
       console.error('NVIDIA fallback failed:', nvErr);
+      
+      // Track NVIDIA failure
+      await trackEvent({
+        type: 'report_failed',
+        provider: 'nvidia',
+        durationMs: Date.now() - startTime,
+        ok: false,
+      }).catch(() => {});
+      
       throw err;
     }
   }

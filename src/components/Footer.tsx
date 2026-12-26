@@ -8,6 +8,8 @@ export default function Footer() {
         <small>
           © {new Date().getFullYear()} Pratikruti · For self-reflection and
           development; not medical or astrological advice.
+          <br />
+          Anonymous usage statistics only; no personal data stored.
         </small>
       </div>
     </footer>

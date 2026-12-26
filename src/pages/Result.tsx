@@ -12,6 +12,7 @@ import { Profile, Report, SharedResult } from '../lib/types';
 import { encodeResult, decodeResult } from '../lib/share';
 import { clearProgress } from '../lib/storage';
 import { buildReportPdf, downloadPdf } from '../lib/pdfBuilder';
+import { track } from '../lib/track';
 import Footer from '../components/Footer';
 
 export function Result() {
@@ -23,6 +24,10 @@ export function Result() {
   const [report, setReport] = useState<Report | null>(null);
   const [shareHash, setShareHash] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  
+  useEffect(() => {
+    track({ type: 'page_view', path: '/result' });
+  }, []);
   
   useEffect(() => {
     // Check if we have a shared result in the URL hash
@@ -66,6 +71,17 @@ export function Result() {
       const data = await response.json();
       setReport(data.report);
       
+      // Track test completion
+      track({
+        type: 'test_complete',
+        testType: prof.path === 'short' ? 'quick' : 'full',
+        guna: prof.guna.primary,
+        dosha: prof.dosha.primary,
+        nakshatra: prof.nakshatra.archetype,
+        raashi: prof.raashi.archetype,
+        gotra: prof.gotra.archetype,
+      });
+      
       // Create share link
       const shared: SharedResult = { profile: prof, report: data.report };
       const hash = encodeResult(shared);
@@ -99,6 +115,7 @@ export function Result() {
       const doc = await buildReportPdf(profile, report);
       const filename = `Pratikruti-Report-${profile.person.name.replace(/[^a-zA-Z0-9]/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
       downloadPdf(doc, filename);
+      track({ type: 'pdf_download' });
     } catch (err) {
       console.error('PDF generation failed:', err);
       alert('Failed to generate PDF. Please try again.');
@@ -130,6 +147,7 @@ export function Result() {
           title: 'My Pratikruti Character Report',
           text: 'Check out my Pratikruti character assessment!',
         });
+        track({ type: 'share_click' });
       } else {
         // Fallback to download
         downloadPdf(doc, filename);
