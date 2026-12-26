@@ -416,7 +416,7 @@ export function Result() {
       </div>
       
       {/* Share Bar */}
-      {shareHash && <ShareBar hash={shareHash} />}
+      {shareHash && <ShareBar hash={shareHash} onDownloadPdf={handleDownloadPdf} />}
       
       {/* Download PDF */}
       <motion.div

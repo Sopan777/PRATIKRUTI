@@ -3,9 +3,10 @@ import { getShareUrls, nativeShare, copyToClipboard } from '../lib/share';
 
 interface ShareBarProps {
   hash: string;
+  onDownloadPdf?: () => void;
 }
 
-export function ShareBar({ hash }: ShareBarProps) {
+export function ShareBar({ hash, onDownloadPdf }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
   const urls = getShareUrls(hash);
   const hasNativeShare = 'share' in navigator;
@@ -20,10 +21,6 @@ export function ShareBar({ hash }: ShareBarProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
-  };
-  
-  const handlePrint = () => {
-    window.print();
   };
   
   return (
@@ -55,12 +52,14 @@ export function ShareBar({ hash }: ShareBarProps) {
           {copied ? 'Copied!' : 'Copy Link'}
         </button>
         
-        <button
-          onClick={handlePrint}
-          className="px-4 py-2 bg-earth text-white rounded-lg font-semibold hover:bg-earth/90 transition-colors"
-        >
-          Download PDF
-        </button>
+        {onDownloadPdf && (
+          <button
+            onClick={onDownloadPdf}
+            className="px-4 py-2 bg-earth text-white rounded-lg font-semibold hover:bg-earth/90 transition-colors"
+          >
+            Save PDF
+          </button>
+        )}
       </div>
     </div>
   );

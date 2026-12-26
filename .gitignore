@@ -4,3 +4,5 @@ dist
 .vercel
 design-ref/
 scripts/logo-source.png
+scripts/sample-report.pdf
+scripts/sample-report-p*.png
