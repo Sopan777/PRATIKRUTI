@@ -11,10 +11,12 @@
                                              "includeFiles":  "src/data/questionnaire.json"
                                          },
                       "api/admin/status.ts":  {
-                                             "maxDuration":  60
-                                         },
+                                                  "maxDuration":  60,
+                                                  "includeFiles":  "src/data/questionnaire.json"
+                                              },
                       "api/admin/test-report.ts":  {
-                                             "maxDuration":  60
-                                         }
+                                                       "maxDuration":  60,
+                                                       "includeFiles":  "src/data/questionnaire.json"
+                                                   }
                   }
 }
