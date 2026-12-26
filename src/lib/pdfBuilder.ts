@@ -255,32 +255,42 @@ export async function buildReportPdf(profile: Profile, report: Report) {
   
   y += 12;
   
-  // Parse signature parts (Guna-Dosha, Raashi, Nakshatra, Gotra)
-  const signatureParts = report.signature.split('*').map(s => s.trim());
-  const chipWidth = 42;
-  const chipHeight = 12;
-  const chipGap = 4;
-  const totalChipsWidth = signatureParts.length * chipWidth + (signatureParts.length - 1) * chipGap;
-  let chipX = (pageWidth - totalChipsWidth) / 2;
-  
-  signatureParts.forEach((part) => {
-    const chipY = y;
-    
-    // Draw rounded chip background
+  // Five labelled chips built from the profile, sized to fit inside the cover frame
+  const signatureParts: Array<[string, string]> = [
+    ['GUNA', profile.guna.primary],
+    ['DOSHA', profile.dosha.primary],
+    ['NAKSHATRA', profile.nakshatra.archetype],
+    ['RAASHI', profile.raashi.archetype],
+    ['GOTRA', profile.gotra.archetype],
+  ];
+  const chipGap = 3;
+  const chipAreaWidth = contentWidth - 16;
+  const chipWidth = (chipAreaWidth - chipGap * (signatureParts.length - 1)) / signatureParts.length;
+  const chipHeight = 15;
+  let chipX = (pageWidth - chipAreaWidth) / 2;
+
+  signatureParts.forEach(([label, value]) => {
     doc.setFillColor(...COLORS.sandal);
     doc.setDrawColor(...COLORS.saffron);
     doc.setLineWidth(0.3);
-    doc.roundedRect(chipX, chipY - 4, chipWidth, chipHeight, 2, 2, 'FD');
-    
-    // Chip text
-    doc.setFontSize(9);
-    doc.setTextColor(...COLORS.ink);
+    doc.roundedRect(chipX, y - 5, chipWidth, chipHeight, 2, 2, 'FD');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(...COLORS.sage);
+    doc.text(label, chipX + chipWidth / 2, y, { align: 'center' });
+
     doc.setFont('helvetica', 'bold');
-    doc.text(sanitizeText(part), chipX + chipWidth / 2, chipY + 3, { align: 'center' });
-    
+    let fs = 9;
+    const text = sanitizeText(value);
+    doc.setFontSize(fs);
+    while (fs > 6 && doc.getTextWidth(text) > chipWidth - 3) doc.setFontSize(--fs);
+    doc.setTextColor(...COLORS.ink);
+    doc.text(text, chipX + chipWidth / 2, y + 6, { align: 'center' });
+
     chipX += chipWidth + chipGap;
   });
-  
+
   y += chipHeight + 8;
   
   // Character statement as pull quote
@@ -293,7 +303,6 @@ export async function buildReportPdf(profile: Profile, report: Report) {
     y += 6;
   });
   
-  addPageFooter(1, 1); // Placeholder
   
   // ===== SCORE SUMMARY PAGE =====
   doc.addPage();
