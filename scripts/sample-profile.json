@@ -1,4 +1,4 @@
-{"profile":{"person":{"name":"Test User","designation":"Manager","function":"Operations","eNo":"E100"},"path":"full",
+{"profile":{"person":{"name":"Test User","age":30,"designation":"Manager","function":"Operations","eNo":"E100"},"path":"full",
 "guna":{"primary":"Rajas","tie":false,"scores":[
 {"id":"guna-sattva","label":"Sattva","code":"Sattva","group":"guna","archetype":"Sattva","mean":3.4,"percent":60},
 {"id":"guna-rajas","label":"Rajas","code":"Rajas","group":"guna","archetype":"Rajas","mean":4.2,"percent":80},
