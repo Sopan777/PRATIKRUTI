@@ -27,8 +27,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                    'unknown';
   
   try {
-    const report = await analyzeProfile(profile, clientIp);
-    return res.status(200).json({ report, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' });
+    const result = await analyzeProfile(profile, clientIp);
+    return res.status(200).json({ report: result.report, provider: result.provider, model: result.model });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     if (message.includes('Rate limit')) {

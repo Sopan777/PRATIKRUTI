@@ -24,10 +24,17 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+export interface AnalysisResult {
+  report: Report;
+  provider: 'gemini' | 'nvidia';
+  model: string;
+}
+
 export async function analyzeProfile(
   profile: Profile,
-  clientIp: string = 'test'
-): Promise<Report> {
+  clientIp: string = 'test',
+  forceProvider?: 'gemini' | 'nvidia'
+): Promise<AnalysisResult> {
   // Rate limiting
   if (!checkRateLimit(clientIp)) {
     throw new Error('Rate limit exceeded');
@@ -39,10 +46,19 @@ export async function analyzeProfile(
     throw new Error(validationError);
   }
   
+  // Check force provider
+  if (forceProvider === 'nvidia') {
+    const result = await analyzeWithNvidia(profile);
+    return { report: result.report, provider: 'nvidia', model: result.model };
+  }
+  
   // Check API key
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return analyzeWithNvidia(profile);
+  if (!apiKey || forceProvider === 'gemini') {
+    if (!apiKey) {
+      const result = await analyzeWithNvidia(profile);
+      return { report: result.report, provider: 'nvidia', model: result.model };
+    }
   }
   
   const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -188,11 +204,13 @@ export async function analyzeProfile(
       throw new Error('Invalid growth priorities count');
     }
     
-    return report;
+    return { report, provider: 'gemini', model: modelName };
   } catch (err) {
     console.error('Gemini failed, falling back to NVIDIA:', err);
+    if (forceProvider === 'gemini') throw err;
     try {
-      return await analyzeWithNvidia(profile);
+      const result = await analyzeWithNvidia(profile);
+      return { report: result.report, provider: 'nvidia', model: result.model };
     } catch (nvErr) {
       console.error('NVIDIA fallback failed:', nvErr);
       throw err;
@@ -228,7 +246,7 @@ function checkReport(report: Report): Report {
   return report;
 }
 
-async function analyzeWithNvidia(profile: Profile): Promise<Report> {
+async function analyzeWithNvidia(profile: Profile): Promise<{ report: Report; model: string }> {
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) throw new Error('Server configuration error: missing NVIDIA API key');
   const models = [process.env.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b', 'qwen/qwen4-35b-a3b']
@@ -258,7 +276,7 @@ async function analyzeWithNvidia(profile: Profile): Promise<Report> {
       const data = await res.json() as { choices?: { message?: { content?: string } }[] };
       let text = data.choices?.[0]?.message?.content ?? '';
       text = text.replace(/^[\s\S]*?(\{)/, '$1').replace(/\}[^}]*$/, '}');
-      return checkReport(JSON.parse(text) as Report);
+      return { report: checkReport(JSON.parse(text) as Report), model };
     } catch (e) {
       lastErr = e;
     }

@@ -9,6 +9,12 @@
                       "api/analyze.ts":  {
                                              "maxDuration":  60,
                                              "includeFiles":  "src/data/questionnaire.json"
+                                         },
+                      "api/admin/status.ts":  {
+                                             "maxDuration":  60
+                                         },
+                      "api/admin/test-report.ts":  {
+                                             "maxDuration":  60
                                          }
                   }
 }

@@ -34,20 +34,56 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-Edit `.env` and add your Google Gemini API key:
+Edit `.env` and add your API keys:
 
 ```
 GEMINI_API_KEY=your_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
+NVIDIA_API_KEY=your_nvidia_api_key_here
+NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+ADMIN_PASSWORD=your_random_16_char_password
+ADMIN_SESSION_SECRET=optional_explicit_secret
 ```
 
-**Important**: Never commit `.env` to version control. The API key must remain server-side only.
+**Important**: Never commit `.env` to version control. The API keys and admin password must remain server-side only.
 
-### 3. Get a Google Gemini API Key
+### 3. Get API Keys
 
+**Google Gemini API Key:**
 1. Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
 2. Create a new API key
 3. Paste it into your `.env` file
+
+**NVIDIA NIM API Key:**
+1. Visit [NVIDIA NIM](https://build.nvidia.com/)
+2. Create an API key
+3. Paste it into your `.env` file
+
+The app uses Google Gemini as the primary provider with NVIDIA NIM as an automatic fallback.
+
+### 4. Admin Panel Setup
+
+The admin panel (`/admin`) is password-protected and provides:
+- Real-time health checks for Gemini and NVIDIA providers
+- Deployment information (environment, region, git commit)
+- Application metrics (question counts, rate limits)
+- Test report generation to verify both providers
+
+To enable the admin panel:
+
+1. Generate a random 16-character password and add it to `.env`:
+   ```
+   ADMIN_PASSWORD=your_random_password
+   ```
+
+2. Optionally, add an explicit session secret (otherwise it derives from the password):
+   ```
+   ADMIN_SESSION_SECRET=your_secret_key
+   ```
+
+3. Access the admin panel at `/admin` and log in with your password.
+
+**Note**: For visitor/report analytics, you would need to integrate a database or service like Vercel KV (not implemented).
 
 ## Development
 
@@ -114,8 +150,12 @@ Follow the prompts to link or create a Vercel project.
 In the Vercel dashboard:
 
 1. Go to your project → Settings → Environment Variables
-2. Add `GEMINI_API_KEY` with your API key
-3. Optionally add `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
+2. Add `GEMINI_API_KEY` with your Google API key
+3. Add `NVIDIA_API_KEY` with your NVIDIA API key
+4. Add `ADMIN_PASSWORD` with a secure random password (16+ characters)
+5. Optionally add `GEMINI_MODEL`, `NVIDIA_MODEL`, and `ADMIN_SESSION_SECRET`
+
+The admin panel will be accessible at `https://your-domain.vercel.app/admin`.
 
 ### 4. Deploy to Production
 
@@ -129,8 +169,13 @@ vercel --prod
 d:\PRATIKRUTI
 ├── api/
 │   ├── analyze.ts              # Vercel serverless handler
+│   ├── admin/
+│   │   ├── login.ts            # Admin authentication
+│   │   ├── status.ts           # Provider health & deployment info
+│   │   └── test-report.ts      # Test report generation
 │   └── _lib/
 │       ├── analyze.ts          # Core analysis logic
+│       ├── auth.ts             # Token signing & verification
 │       ├── prompt.ts           # Prompt builder
 │       ├── schema.ts           # JSON schema for Gemini
 │       └── validate.ts         # Input validation
@@ -139,19 +184,23 @@ d:\PRATIKRUTI
 ├── src/
 │   ├── components/             # React components
 │   ├── lib/                    # Scoring, storage, sharing
-│   ├── pages/                  # Landing, Quiz, Result
+│   ├── pages/                  # Landing, Quiz, Result, Admin
 │   ├── data/
 │   │   └── questionnaire.json  # Questions + reference data
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
 ├── scripts/
-│   └── extract_questions.py    # Converts Excel to JSON
+│   ├── extract_questions.py    # Converts Excel to JSON
+│   ├── sample-profile.json     # Test profile
+│   └── test-admin.ts           # Local admin test script
 ├── docs/
-│   └── IMPLEMENTATION_PLAN.md  # Full specification
+│   ├── IMPLEMENTATION_PLAN.md  # V1 specification
+│   └── PLAN_V2.md              # V2 mobile-first redesign
 ├── index.html
 ├── package.json
 ├── vite.config.ts
+├── vercel.json
 ├── tailwind.config.js
 ├── tsconfig.json
 └── README.md
