@@ -187,12 +187,12 @@ export function Admin() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-sandal via-ivory to-sage/10 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+      <div className="min-h-screen bg-sandal flex items-center justify-center p-4">
+        <div className="bg-ivory rounded-2xl shadow-2xl p-8 w-full max-w-md border border-sage/20">
           <div className="flex flex-col items-center mb-6">
             <Logo size={64} variant="mark" />
-            <h1 className="text-2xl font-serif text-ink mt-4 mb-2">Admin Panel</h1>
-            <p className="text-sm text-ink/60">Enter password to continue</p>
+            <h1 className="text-2xl font-serif text-maroon mt-4 mb-2">Admin Panel</h1>
+            <p className="text-sm text-sage">Enter password to continue</p>
           </div>
           
           <form onSubmit={handleLogin} className="space-y-4">
@@ -205,7 +205,7 @@ export function Admin() {
                 id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-sage/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron"
+                className="w-full px-4 py-3 border border-sage/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron bg-ivory"
                 required
               />
             </div>
@@ -218,7 +218,7 @@ export function Admin() {
             
             <button
               type="submit"
-              className="w-full bg-saffron hover:bg-turmeric text-white font-medium py-3 rounded-lg transition-colors"
+              className="w-full bg-maroon hover:bg-leaf text-white font-medium py-3 rounded-lg transition-colors"
             >
               Login
             </button>
@@ -238,8 +238,8 @@ export function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sandal via-ivory to-sage/10">
-      <header className="bg-white shadow-sm sticky top-0 z-10">
+    <div className="min-h-screen bg-sandal">
+      <header className="bg-ivory shadow-sm sticky top-0 z-10 border-b border-sage/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -281,7 +281,7 @@ export function Admin() {
           <button
             onClick={handleRefresh}
             disabled={loading}
-            className="bg-saffron hover:bg-turmeric text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+            className="bg-maroon hover:bg-leaf text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
           >
             {loading ? 'Refreshing...' : 'Refresh Status'}
           </button>
@@ -292,7 +292,7 @@ export function Admin() {
             {/* Provider Status */}
             <div className="grid md:grid-cols-2 gap-6">
               {/* Gemini */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="bg-white rounded-xl shadow-lg p-6 border border-sage/20">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-semibold text-ink">Google Gemini</h2>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -333,7 +333,7 @@ export function Admin() {
               </div>
 
               {/* NVIDIA */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="bg-white rounded-xl shadow-lg p-6 border border-sage/20">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-semibold text-ink">NVIDIA NIM</h2>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -433,7 +433,7 @@ export function Admin() {
                     key={prov}
                     onClick={() => runTestReport(prov)}
                     disabled={testingProvider !== null}
-                    className="bg-sage hover:bg-sage/80 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 capitalize"
+                    className="bg-maroon hover:bg-leaf text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 capitalize"
                   >
                     {testingProvider === prov ? 'Testing...' : `Test ${prov}`}
                   </button>

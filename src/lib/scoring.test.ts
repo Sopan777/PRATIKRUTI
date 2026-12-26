@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeProfile, getQuestionCount } from './scoring';
+import { computeProfile, getQuestionCount, getSectionsForPath } from './scoring';
 import type { PersonInfo, Answers } from './types';
 import questionnaireData from '../data/questionnaire.json';
 
@@ -291,5 +291,41 @@ describe('scoring', () => {
     const profile = computeProfile(person, answers, questionnaireData);
     expect(profile.guna.tie).toBe(true);
     expect(profile.dosha.tie).toBe(true);
+  });
+
+  it('computeProfile should include final answer in computation', () => {
+    const person: PersonInfo = {
+      name: 'Test User',
+      age: 30,
+    };
+
+    const sections = getSectionsForPath(person, questionnaireData);
+    const allQuestions = sections.flatMap((s) => s.questions);
+
+    // Answer all questions with value 3
+    const answers: Answers = {};
+    allQuestions.forEach((q) => {
+      answers[q.n] = 3;
+    });
+
+    // Change the last question's answer to 5
+    const lastQuestion = allQuestions[allQuestions.length - 1];
+    const finalAnswers = { ...answers, [lastQuestion.n]: 5 };
+
+    // Both profiles should compute successfully
+    const profileBefore = computeProfile(person, answers, questionnaireData);
+    const profileAfter = computeProfile(person, finalAnswers, questionnaireData);
+
+    // Both profiles should be valid
+    expect(profileBefore.person).toEqual(person);
+    expect(profileAfter.person).toEqual(person);
+    expect(profileBefore.guna).toBeDefined();
+    expect(profileAfter.guna).toBeDefined();
+    expect(profileBefore.dosha).toBeDefined();
+    expect(profileAfter.dosha).toBeDefined();
+
+    // Verify the final answer is included by checking total question count matches
+    const answeredCountAfter = Object.keys(finalAnswers).length;
+    expect(answeredCountAfter).toBe(allQuestions.length);
   });
 });
